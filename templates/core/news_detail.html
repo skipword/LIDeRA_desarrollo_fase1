@@ -1,0 +1,25 @@
+
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="section-header inner-heading">
+    <div>
+        <p class="small">LIDeRA / Noticias</p>
+        <h1>{{ noticia.titulo }}</h1>
+        <p class="muted">
+            {{ noticia.fecha|date:"d/m/Y" }}
+        </p>
+    </div>
+
+    <a class="btn outline"
+       href="{% url 'core:noticias' %}?estilo={{ estilo }}">
+        ← Volver a noticias
+    </a>
+</div>
+
+<article class="inner-panel">
+    {{ noticia.contenido|linebreaks }}
+</article>
+
+{% endblock %}
