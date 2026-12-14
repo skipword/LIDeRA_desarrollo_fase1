@@ -53,13 +53,37 @@
             </div>
         {% endfor %}
     </div>
-
   </section>
   <section class="card dark">
     <div class="head"><h3>Agenda científica</h3><a href="{% url 'core:agenda' %}?estilo=a">Ver agenda →</a></div>
     <div class="list">
-      <div class="item date-pill"><div class="date-box">12<small>FEB</small></div><div><b>Escribir evento 01</b><span>Modalidad · lugar · hora</span></div></div>
-      <div class="item date-pill"><div class="date-box">21<small>ENE</small></div><div><b>Escribir evento 02</b><span>Modalidad · enlace · hora</span></div></div>
+        {% for evento in proximos_eventos %}
+            <div class="item date-pill">
+                <div class="date-box">
+                    {{ evento.fecha_hora|date:"d" }}
+                    <small>{{ evento.fecha_hora|date:"M"|upper }}</small>
+                </div>
+
+                <div>
+                    <b>
+                        <a href="{% url 'core:evento' evento.slug %}?estilo=a">
+                            {{ evento.titulo }}
+                        </a>
+                    </b>
+
+                    <span>
+                        {{ evento.fecha_hora|time:"H:i" }}
+                        {% if evento.lugar %}
+                            · {{ evento.lugar }}
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        {% empty %}
+            <div class="item">
+                <span>No hay próximos eventos.</span>
+            </div>
+        {% endfor %}
     </div>
   </section>
 </div>

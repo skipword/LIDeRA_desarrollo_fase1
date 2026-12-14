@@ -1,7 +1,7 @@
 # En Fase 2 registraremos los modelos para el equipo de LIDeRA.
 
 from django.contrib import admin
-from .models import Investigador, Publicacion, Proyecto, Noticia
+from .models import Investigador, Publicacion, Proyecto, Noticia, Evento
 
 
 @admin.register(Investigador)
@@ -30,6 +30,13 @@ class ProyectoAdmin(admin.ModelAdmin):
 @admin.register(Noticia)
 class NoticiaAdmin(admin.ModelAdmin):
     list_display = ('titulo', 'fecha')
+    search_fields = ('titulo',)
+    prepopulated_fields = {'slug': ('titulo',)}
+
+
+@admin.register(Evento)
+class EventoAdmin(admin.ModelAdmin):
+    list_display = ('titulo', 'fecha_hora', 'lugar')
     search_fields = ('titulo',)
     prepopulated_fields = {'slug': ('titulo',)}
 

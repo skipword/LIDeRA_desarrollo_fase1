@@ -1,0 +1,47 @@
+
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="section-header inner-heading">
+    <div>
+        <p class="small">LIDeRA / Agenda</p>
+        <h1>{{ evento.titulo }}</h1>
+    </div>
+
+    <a class="btn outline"
+       href="{% url 'core:agenda' %}?estilo={{ estilo }}">
+        ← Volver a agenda
+    </a>
+</div>
+
+<article class="inner-panel">
+    <h2>Información del evento</h2>
+
+    <p>
+        <strong>Fecha:</strong>
+        {{ evento.fecha_hora|date:"d/m/Y" }}
+    </p>
+
+    <p>
+        <strong>Hora:</strong>
+        {{ evento.fecha_hora|time:"H:i" }}
+    </p>
+
+    {% if evento.lugar %}
+        <p><strong>Lugar:</strong> {{ evento.lugar }}</p>
+    {% endif %}
+
+    {{ evento.descripcion|linebreaks }}
+
+    {% if evento.enlace %}
+        <a class="btn outline"
+           href="{{ evento.enlace }}"
+           target="_blank"
+           rel="noopener noreferrer">
+            Más información ↗
+        </a>
+    {% endif %}
+</article>
+
+{% endblock %}

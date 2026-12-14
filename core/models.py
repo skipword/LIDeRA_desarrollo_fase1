@@ -84,3 +84,18 @@ class Noticia(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+class Evento(models.Model):
+    titulo = models.CharField(max_length=200)
+    slug = models.SlugField(unique=True, max_length=200)
+    fecha_hora = models.DateTimeField()
+    descripcion = models.TextField(blank=True)
+    lugar = models.CharField(max_length=200, blank=True)
+    enlace = models.URLField(blank=True)
+
+    class Meta:
+        ordering = ['fecha_hora']
+
+    def __str__(self):
+        return self.titulo

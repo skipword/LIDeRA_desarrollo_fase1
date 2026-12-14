@@ -1,8 +1,9 @@
 
 from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 
 from .data import AREAS, PUBLICATIONS
-from .models import Investigador, Publicacion, Proyecto, Noticia
+from .models import Investigador, Publicacion, Proyecto, Noticia, Evento
 
 
 def style_of(request):
@@ -21,14 +22,19 @@ def context(request, **extras):
 
 
 
+
 def home(request):
     template = 'core/home_a.html' if style_of(request) == 'a' else 'core/home_b.html'
 
     return render(request, template, context(
         request,
         ultimas_publicaciones=Publicacion.objects.all()[:3],
-        ultimas_noticias=Noticia.objects.all()[:2]
+        ultimas_noticias=Noticia.objects.all()[:2],
+        proximos_eventos=Evento.objects.filter(
+            fecha_hora__gte=timezone.now()
+        ).order_by('fecha_hora')[:2]
     ))
+
 
 
 
@@ -106,9 +112,29 @@ def news_detail(request, slug):
     ))
 
 
+
 def agenda(request):
+    ahora = timezone.now()
+
     return render(request, 'core/list.html', context(
-        request, section='agenda',
+        request,
+        section='agenda',
         title='Agenda científica',
-        subtitle='Agregar eventos y actividades del calendario.'
+        subtitle='Eventos y actividades académicas del laboratorio.',
+        proximos=Evento.objects.filter(
+            fecha_hora__gte=ahora
+        ),
+        anteriores=Evento.objects.filter(
+            fecha_hora__lt=ahora
+        ).order_by('-fecha_hora')
+    ))
+
+
+def event_detail(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+
+    return render(request, 'core/event_detail.html', context(
+        request,
+        title=evento.titulo,
+        evento=evento
     ))

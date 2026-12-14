@@ -82,6 +82,73 @@
     {% endfor %}
 </section>
 
+{% elif section == 'noticias' %}
+
+<section class="inner-panel">
+    <div class="panel-label">Actualidad del laboratorio</div>
+
+    {% for noticia in noticias %}
+        <article class="publication-row">
+            <p>{{ noticia.fecha|date:"d/m/Y" }}</p>
+
+            <h2>
+                <a href="{% url 'core:noticia' noticia.slug %}?estilo={{ estilo }}">
+                    {{ noticia.titulo }}
+                </a>
+            </h2>
+
+            <p>{{ noticia.contenido|truncatewords:35 }}</p>
+        </article>
+    {% empty %}
+        <p>Aún no hay noticias publicadas.</p>
+    {% endfor %}
+</section>
+
+{% elif section == 'agenda' %}
+
+<section class="inner-panel">
+    <h2>Próximos eventos</h2>
+
+    {% for evento in proximos %}
+        <article class="publication-row">
+            <p>
+                {{ evento.fecha_hora|date:"d/m/Y" }}
+                · {{ evento.fecha_hora|time:"H:i" }}
+            </p>
+
+            <h3>
+                <a href="{% url 'core:evento' evento.slug %}?estilo={{ estilo }}">
+                    {{ evento.titulo }}
+                </a>
+            </h3>
+
+            {% if evento.lugar %}
+                <p>{{ evento.lugar }}</p>
+            {% endif %}
+        </article>
+    {% empty %}
+        <p>No hay próximos eventos registrados.</p>
+    {% endfor %}
+</section>
+
+<section class="inner-panel">
+    <h2>Eventos anteriores</h2>
+
+    {% for evento in anteriores %}
+        <article class="publication-row">
+            <p>{{ evento.fecha_hora|date:"d/m/Y" }}</p>
+
+            <h3>
+                <a href="{% url 'core:evento' evento.slug %}?estilo={{ estilo }}">
+                    {{ evento.titulo }}
+                </a>
+            </h3>
+        </article>
+    {% empty %}
+        <p>No hay eventos anteriores registrados.</p>
+    {% endfor %}
+</section>
+
 {% else %}
 <section class="inner-panel placeholder"><div class="panel-label">Sección {{ title }}</div><h2>Escribir título</h2><p>Ejemplo de texto aquí. La estructura está preparada para contenidos reales cuando definamos modelos y el administrador.</p><a class="btn outline" href="{% url 'core:home' %}?estilo={{ estilo }}">Volver</a></section>
 {% endif %}{% endblock %}
