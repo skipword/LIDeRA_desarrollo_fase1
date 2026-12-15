@@ -1,0 +1,51 @@
+{% extends 'core/base.html' %}
+{% block main %}
+<section class="page-intro page-intro-compact">
+    <div class="container"><p class="breadcrumbs"><a href="{% url 'core:home' %}">Inicio</a><span aria-hidden="true">/</span> Publicaciones</p><p class="eyebrow eyebrow-light">Biblioteca académica</p><h1>Publicaciones</h1><p>Artículos, ponencias y tesis registrados por el laboratorio. Consulta sus referencias y accede a las fuentes originales.</p></div>
+</section>
+<section class="section-space publication-section">
+    <div class="container">
+        <form class="publication-search" method="get" action="{% url 'core:publicaciones' %}" role="search">
+            <label for="search-publications">Buscar en la biblioteca</label>
+            <div class="search-row"><input id="search-publications" name="q" type="search" value="{{ filtros.q }}" placeholder="Título, autor, revista o DOI"><button class="button button-primary" type="submit">Buscar</button></div>
+            <div class="filter-row">
+                <label for="filter-year">Año <select id="filter-year" name="anio"><option value="">Todos</option>{% for anio in anios %}<option value="{{ anio }}" {% if filtros.anio == anio|stringformat:'s' %}selected{% endif %}>{{ anio }}</option>{% endfor %}</select></label>
+                <label for="filter-type">Tipo <select id="filter-type" name="tipo"><option value="">Todos</option>{% for codigo, nombre in tipos %}<option value="{{ codigo }}" {% if filtros.tipo == codigo %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+                <a class="filter-reset" href="{% url 'core:publicaciones' %}">Limpiar filtros</a>
+            </div>
+        </form>
+        <div class="results-heading"><p><strong>{{ total }}</strong> resultado{{ total|pluralize }}</p><span>Ordenados por año, del más reciente al más antiguo</span></div>
+        {% regroup pagina.object_list by anio as grupos %}
+        <div class="bibliography">
+            {% for grupo in grupos %}
+            <section class="year-group" aria-label="Publicaciones de {{ grupo.grouper }}">
+                <div class="year-marker mono">{{ grupo.grouper }}</div>
+                <div class="year-records">
+                    {% for p in grupo.list %}
+                    <article class="bibliography-item">
+                        <p class="record-type">{{ p.get_tipo_display }}</p><h2>{{ p.titulo }}</h2>
+                        <p class="authors">{{ p.autores }}</p>
+                        {% if p.fuente %}<p class="source">{{ p.fuente }}</p>{% endif %}
+                        <div class="record-actions">
+                            {% if p.doi_url %}<a href="{{ p.doi_url }}" target="_blank" rel="noopener noreferrer">DOI <span aria-hidden="true">↗</span></a>{% endif %}
+                            {% if p.enlace %}<a href="{{ p.enlace }}" target="_blank" rel="noopener noreferrer">Ver documento <span aria-hidden="true">↗</span></a>{% endif %}
+                            <button class="copy-citation" type="button" data-copy="{{ p.autores }} ({{ p.anio }}). {{ p.titulo }}{% if p.fuente %}. {{ p.fuente }}{% endif %}." aria-label="Copiar cita de {{ p.titulo }}">Copiar cita</button>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </section>
+            {% empty %}
+            <div class="empty-state"><h2>No encontramos publicaciones</h2><p>Prueba con otro título, autor o filtro. Si la biblioteca está vacía, puedes agregar registros desde Django Admin.</p><a class="text-link" href="{% url 'core:publicaciones' %}">Ver todas las publicaciones <span aria-hidden="true">↗</span></a></div>
+            {% endfor %}
+        </div>
+        {% if pagina.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Páginas de publicaciones">
+            {% if pagina.has_previous %}<a href="?q={{ filtros.q|urlencode }}&amp;anio={{ filtros.anio }}&amp;tipo={{ filtros.tipo }}&amp;page={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+            <span class="mono">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+            {% if pagina.has_next %}<a href="?q={{ filtros.q|urlencode }}&amp;anio={{ filtros.anio }}&amp;tipo={{ filtros.tipo }}&amp;page={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

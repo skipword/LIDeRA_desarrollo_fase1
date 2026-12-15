@@ -1,33 +1,5 @@
-
 {% extends 'core/base.html' %}
-
-{% block content %}
-
-<div class="section-header inner-heading">
-    <div>
-        <p class="small">Proyectos / Investigación</p>
-        <h1>{{ proyecto.titulo }}</h1>
-    </div>
-
-    <a class="btn outline"
-       href="{% url 'core:proyectos' %}?estilo={{ estilo }}">
-        ← Volver a proyectos
-    </a>
-</div>
-
-<section class="inner-panel">
-    <h2>Descripción del proyecto</h2>
-
-    {{ proyecto.descripcion|linebreaks }}
-
-    {% if proyecto.enlace %}
-        <a class="btn outline"
-           href="{{ proyecto.enlace }}"
-           target="_blank"
-           rel="noopener noreferrer">
-            Visitar enlace del proyecto ↗
-        </a>
-    {% endif %}
-</section>
-
+{% block main %}
+<section class="page-intro page-intro-compact"><div class="container"><p class="breadcrumbs"><a href="{% url 'core:home' %}">Inicio</a><span aria-hidden="true">/</span><a href="{% url 'core:proyectos' %}">Proyectos</a><span aria-hidden="true">/</span>Detalle</p><p class="eyebrow eyebrow-light">Proyecto de investigación</p><h1>{{ proyecto.titulo }}</h1></div></section>
+<section class="section-space"><div class="container project-detail-layout"><div class="project-detail-main">{% if proyecto.imagen %}<figure class="project-detail-image"><img src="{{ proyecto.imagen.url }}" alt="Imagen del proyecto {{ proyecto.titulo }}"><figcaption>Imagen asociada al proyecto</figcaption></figure>{% endif %}<h2>Sobre el proyecto</h2><div class="reading-text">{{ proyecto.descripcion|linebreaks }}</div></div><aside class="detail-aside"><p class="eyebrow">Información complementaria</p><p>Más información y recursos asociados, cuando estén disponibles.</p>{% if proyecto.enlace %}<a class="button button-outline" href="{{ proyecto.enlace }}" target="_blank" rel="noopener noreferrer">Consultar recurso externo ↗</a>{% endif %}<a class="text-link" href="{% url 'core:proyectos' %}">Ver todos los proyectos ↗</a></aside></div></section>
 {% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block main %}
+<section class="home-hero">
+    <div class="container home-hero-layout">
+        <div class="home-message">
+            <p class="eyebrow eyebrow-light">Laboratorio de Investigación de Radiación y Astropartículas</p>
+            <h1>Exploramos <em>lo invisible.</em></h1>
+            <p class="hero-lead">Una puerta de entrada a las líneas de investigación, las publicaciones y las actividades de LIDeRA.</p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="{% url 'core:publicaciones' %}">Explorar publicaciones <span aria-hidden="true">↗</span></a>
+                <a class="button button-ghost" href="{% url 'core:equipo' %}">Conocer el equipo</a>
+            </div>
+            <p class="hero-context">Bucaramanga, Colombia <span aria-hidden="true">·</span> Cinco líneas de investigación</p>
+        </div>
+        <div class="orbit-explorer" data-orbit>
+            <div class="orbit-map">
+                <div class="orbit-ring" aria-hidden="true"></div>
+                <div class="orbit-ring orbit-ring-inner" aria-hidden="true"></div>
+                <div class="orbit-center" aria-hidden="true"><span>LIDeRA</span><small>CIENCIA</small></div>
+                <div class="orbit-points" role="tablist" aria-label="Líneas de investigación">
+                    {% for area in areas %}
+                    <button type="button" class="orbit-point line-{{ area.code }}" role="tab" data-area="{{ area.code }}" id="tab-{{ area.code }}" aria-controls="linea-detalle" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">
+                        <span class="orbit-marker" aria-hidden="true"></span><span>{{ area.name }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="orbit-description" id="linea-detalle" role="tabpanel" aria-labelledby="tab-clima" tabindex="0">
+                <div><p class="mini-label">Línea de investigación</p><h2 data-line-title>{{ areas.0.name }}</h2><p data-line-description>{{ areas.0.descripcion }}</p></div>
+                <span class="orbit-description-accent" aria-hidden="true"></span>
+            </div>
+            {{ areas|json_script:'areas-json' }}
+        </div>
+    </div>
+</section>
+
+<section class="home-index" aria-label="Cifras del sitio">
+    <div class="container index-grid">
+        <div><strong>{{ total_publicaciones }}</strong><span>Publicaciones registradas</span></div>
+        <div><strong>{{ total_investigadores }}</strong><span>Integrantes del laboratorio</span></div>
+        <div><strong>{{ total_proyectos }}</strong><span>Proyectos registrados</span></div>
+    </div>
+</section>
+
+<section class="home-digest section-space" id="actualidad">
+    <div class="container">
+        <div class="section-heading"><div><p class="eyebrow">Desde el laboratorio</p><h2>Conocimiento y actividad académica</h2></div><p>Accede directamente a la producción científica, las noticias y la agenda.</p></div>
+        <div class="digest-grid">
+            <section class="digest-publications" aria-labelledby="home-pubs-title">
+                <div class="digest-heading"><h3 id="home-pubs-title">Publicaciones recientes</h3><a class="text-link" href="{% url 'core:publicaciones' %}">Ver biblioteca <span aria-hidden="true">↗</span></a></div>
+                {% for p in ultimas_publicaciones %}
+                <article class="digest-publication"><span class="mono tiny">{{ p.anio }} · {{ p.get_tipo_display }}</span><h4>{{ p.titulo }}</h4><p>{{ p.autores }}</p>{% if p.doi_url %}<a class="text-link" href="{{ p.doi_url }}" target="_blank" rel="noopener noreferrer">Consultar DOI <span aria-hidden="true">↗</span></a>{% elif p.enlace %}<a class="text-link" href="{{ p.enlace }}" target="_blank" rel="noopener noreferrer">Ver publicación <span aria-hidden="true">↗</span></a>{% endif %}</article>
+                {% empty %}<p class="empty-inline">Las publicaciones aparecerán aquí cuando estén registradas.</p>{% endfor %}
+            </section>
+            <section class="digest-news" aria-labelledby="home-news-title">
+                <div class="digest-heading"><h3 id="home-news-title">Noticias</h3><a class="text-link" href="{% url 'core:noticias' %}">Ver noticias <span aria-hidden="true">↗</span></a></div>
+                {% for noticia in ultimas_noticias %}
+                <article class="digest-news-item">
+                    {% if noticia.imagen %}<a class="digest-news-thumb" href="{% url 'core:noticia' noticia.slug %}"><img src="{{ noticia.imagen.url }}" alt="" loading="lazy"></a>{% else %}<div class="digest-news-thumb image-placeholder" aria-hidden="true"><span>Registro fotográfico pendiente</span></div>{% endif %}
+                    <div><time class="mono tiny" datetime="{{ noticia.fecha|date:'Y-m-d' }}">{{ noticia.fecha|date:'d M Y' }}</time><h4><a href="{% url 'core:noticia' noticia.slug %}">{{ noticia.titulo }}</a></h4></div>
+                </article>
+                {% empty %}<p class="empty-inline">Próximamente, noticias y actividades del laboratorio.</p>{% endfor %}
+            </section>
+            <section class="digest-agenda" aria-labelledby="home-agenda-title">
+                <div class="digest-heading"><h3 id="home-agenda-title">Próximos eventos</h3><a class="text-link" href="{% url 'core:agenda' %}">Ver agenda <span aria-hidden="true">↗</span></a></div>
+                {% for evento in proximos_eventos %}
+                <article class="digest-event"><div class="event-date"><span>{{ evento.fecha_hora|date:'d' }}</span><small>{{ evento.fecha_hora|date:'M' }}</small></div><div><time class="mono tiny" datetime="{{ evento.fecha_hora|date:'c' }}">{{ evento.fecha_hora|date:'H:i' }} · {{ evento.fecha_hora|date:'Y' }}</time><h4><a href="{% url 'core:evento' evento.slug %}">{{ evento.titulo }}</a></h4>{% if evento.lugar %}<p>{{ evento.lugar }}</p>{% endif %}</div></article>
+                {% empty %}<p class="empty-inline">No hay próximos eventos registrados.</p>{% endfor %}
+            </section>
+        </div>
+    </div>
+</section>
+{% endblock %}
