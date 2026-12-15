@@ -24,8 +24,7 @@ def context(request, **extras):
 
 
 def home(request):
-    template = 'core/home_a.html' if style_of(request) == 'a' else 'core/home_b.html'
-
+    template = 'core/home_a.html'
     return render(request, template, context(
         request,
         ultimas_publicaciones=Publicacion.objects.all()[:3],
