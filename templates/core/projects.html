@@ -1,39 +1,150 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'lidera/proyectos.css' %}?v=1">
+{% endblock %}
+
 {% block main %}
-<section class="page-head page-head--compact on-dark">
-  <div class="container page-head__inner">
-    <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li aria-current="page">Proyectos</li></ol></nav>
-    <h1 class="page-head__title">Proyectos</h1>
-    <p class="page-head__lead">Investigaciones, desarrollos e iniciativas que forman parte del trabajo científico del laboratorio.</p>
-  </div>
+<section class="px-head" aria-labelledby="px-page-title">
+    <div class="container px-head__inner">
+        <nav class="px-crumbs" aria-label="Ruta de navegación">
+            <a href="{% url 'core:home' %}">LIDeRA</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Proyectos</span>
+        </nav>
+        <div class="px-head__copy">
+            <div>
+                <p class="px-eyebrow px-eyebrow--on-dark">Investigación del laboratorio</p>
+                <h1 id="px-page-title">Proyectos<span class="px-head__period">.</span></h1>
+            </div>
+            <p class="px-head__lead">
+                Investigaciones y desarrollos en radiación y astropartículas.
+                Conoce sus objetivos y explora sus resultados a través de cada proyecto.
+            </p>
+        </div>
+    </div>
 </section>
-<div class="container research">
-  <div class="research-toolbar">
-    <div><p class="research-kicker">CATÁLOGO DE INVESTIGACIÓN</p><h2 class="research-title">Explora nuestros proyectos</h2></div>
-    <p class="research-count mono">{{ total }} proyecto{{ total|pluralize }} registrado{{ total|pluralize }}</p>
-  </div>
-  <div class="research-filter" aria-label="Filtrar proyectos por línea">
-    <a class="chip {% if not linea %}chip--active{% endif %}" href="{% url 'core:proyectos' %}">Todas las líneas</a>
-    {% for a in areas %}
-    <a class="chip {% if linea == a.code %}chip--active{% endif %}" data-line="{{ a.code }}" href="{% url 'core:proyectos' %}?linea={{ a.code }}"><span class="chip__dot" aria-hidden="true"></span>{{ a.name }}</a>
-    {% endfor %}
-  </div>
-  <div class="research-list">
-    {% for p in proyectos %}
-    <article class="research-card">
-      <div class="research-card__content">
-        <div class="research-card__meta"><span class="mono">PROYECTO {{ forloop.counter|stringformat:'02d' }}</span>{% if p.linea %}<span class="tag" data-line="{{ p.linea }}">{{ p.get_linea_display }}</span>{% endif %}</div>
-        <h3><a href="{% url 'core:proyecto' p.slug %}">{{ p.titulo }}</a></h3>
-        <p class="research-card__description">{{ p.descripcion|striptags|truncatewords:48 }}</p>
-        <div class="research-card__actions"><a class="more-link" href="{% url 'core:proyecto' p.slug %}">Explorar proyecto ↗</a>{% if p.enlace %}<a class="subtle-link" href="{{ p.enlace }}" target="_blank" rel="noopener noreferrer">Recurso externo ↗</a>{% endif %}</div>
-      </div>
-      <a class="research-card__visual" href="{% url 'core:proyecto' p.slug %}" aria-label="Ver detalles de {{ p.titulo }}">
-        {% if p.imagen %}<img src="{{ p.imagen.url }}" alt="Imagen del proyecto {{ p.titulo }}" loading="lazy">{% else %}
-        <div class="research-card__placeholder" data-line="{{ p.linea|default:'sim' }}" aria-hidden="true"><span class="research-card__orbit"></span><span class="research-card__initial">LIDeRA</span><small>Investigación en curso</small></div>
-        {% endif %}
-      </a>
-    </article>
-    {% empty %}<div class="empty"><h3 class="empty__title">No hay proyectos en esta selección</h3><p class="empty__text">Los proyectos registrados aparecerán aquí. Puedes consultar todas las líneas de investigación.</p><a class="btn btn--outline" href="{% url 'core:proyectos' %}">Ver todos</a></div>{% endfor %}
-  </div>
+
+<div class="px-page">
+    <div class="container">
+        <section class="px-intro" aria-labelledby="px-index-title">
+            <div>
+                <p class="px-eyebrow">Archivo de investigación</p>
+                <h2 id="px-index-title">Un laboratorio,<br><em>distintas preguntas.</em></h2>
+            </div>
+            <div class="px-intro__aside">
+                <p>
+                    Las investigaciones se presentan de forma abierta y directa:
+                    qué estudian, por qué son relevantes y dónde consultar más información.
+                </p>
+                <p class="px-intro__count"><strong>{{ total }}</strong> proyecto{{ total|pluralize }} en esta selección</p>
+            </div>
+        </section>
+
+        <nav class="px-filters" aria-label="Filtrar proyectos por línea de investigación">
+            <div class="px-filters__title">Explorar por línea <span aria-hidden="true">—</span></div>
+            <div class="px-filters__items">
+                <a class="px-filter{% if not linea %} px-filter--active{% endif %}"
+                   href="{% url 'core:proyectos' %}"
+                   {% if not linea %}aria-current="page"{% endif %}>
+                    Todas
+                </a>
+                {% for a in areas %}
+                    <a class="px-filter{% if linea == a.code %} px-filter--active{% endif %}"
+                       data-line="{{ a.code }}"
+                       href="{% url 'core:proyectos' %}?linea={{ a.code|urlencode }}"
+                       {% if linea == a.code %}aria-current="page"{% endif %}>
+                        <span class="px-filter__dot" aria-hidden="true"></span>
+                        {{ a.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </nav>
+
+        <section class="px-directory" aria-labelledby="px-directory-title">
+            <div class="px-directory__head">
+                <h2 id="px-directory-title">Catálogo de proyectos</h2>
+                <span class="px-directory__total">{{ total }} resultado{{ total|pluralize }}</span>
+            </div>
+
+            {% for p in proyectos %}
+                <article class="px-entry" data-line="{{ p.linea|default:'general' }}">
+                    <div class="px-entry__index" aria-hidden="true">
+                        <span>{{ forloop.counter|stringformat:'02d' }}</span>
+                        <i></i>
+                    </div>
+
+                    <div class="px-entry__body">
+                        <div class="px-entry__top">
+                            <span class="px-entry__label">Proyecto de investigación</span>
+                            {% if p.linea %}
+                                <span class="px-line" data-line="{{ p.linea }}">
+                                    <span class="px-line__dot" aria-hidden="true"></span>
+                                    {{ p.get_linea_display }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <h3 class="px-entry__title">
+                            <a href="{% url 'core:proyecto' p.slug %}">{{ p.titulo }}</a>
+                        </h3>
+                        <p class="px-entry__summary">{{ p.descripcion|striptags|truncatewords:46 }}</p>
+
+                        <div class="px-entry__actions">
+                            <a class="px-text-link" href="{% url 'core:proyecto' p.slug %}">
+                                Conocer el proyecto <span aria-hidden="true">↗</span>
+                            </a>
+                            {% if p.enlace %}
+                                <a class="px-external-link" href="{{ p.enlace }}" target="_blank" rel="noopener noreferrer">
+                                    Fuente o recurso externo <span aria-hidden="true">↗</span>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <a class="px-entry__media" href="{% url 'core:proyecto' p.slug %}"
+                       aria-label="Ver detalles de {{ p.titulo }}">
+                        {% if p.imagen %}
+                            <img src="{{ p.imagen.url }}" alt="Imagen del proyecto {{ p.titulo }}" loading="lazy">
+                        {% else %}
+                            <span class="px-visual" data-line="{{ p.linea|default:'general' }}" aria-hidden="true">
+                                <span class="px-visual__grid"></span>
+                                <span class="px-visual__axis px-visual__axis--one"></span>
+                                <span class="px-visual__axis px-visual__axis--two"></span>
+                                <span class="px-visual__core"></span>
+                                <span class="px-visual__particle px-visual__particle--a"></span>
+                                <span class="px-visual__particle px-visual__particle--b"></span>
+                                <span class="px-visual__caption">LIDeRA <span>·</span> Investigación</span>
+                            </span>
+                        {% endif %}
+                        <span class="px-entry__media-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </article>
+            {% empty %}
+                <div class="px-empty">
+                    <span class="px-empty__mark" aria-hidden="true">∅</span>
+                    <h3>Sin proyectos en esta selección</h3>
+                    <p>
+                        {% if linea %}
+                            Por ahora no hay proyectos registrados en esta línea de investigación.
+                        {% else %}
+                            Cuando se registren proyectos desde el administrador, aparecerán aquí.
+                        {% endif %}
+                    </p>
+                    {% if linea %}<a class="px-text-link" href="{% url 'core:proyectos' %}">Consultar todos los proyectos ↗</a>{% endif %}
+                </div>
+            {% endfor %}
+        </section>
+
+        <aside class="px-endnote" aria-label="Explora la investigación">
+            <span class="px-endnote__symbol" aria-hidden="true">✳</span>
+            <div>
+                <h2>La investigación continúa.</h2>
+                <p>Descubre otras contribuciones del laboratorio en nuestra biblioteca de publicaciones académicas.</p>
+            </div>
+            <a href="{% url 'core:publicaciones' %}" class="px-endnote__link">Ver publicaciones <span aria-hidden="true">↗</span></a>
+        </aside>
+    </div>
 </div>
 {% endblock %}

@@ -1,15 +1,98 @@
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'lidera/proyectos.css' %}?v=1">
+{% endblock %}
+
 {% block main %}
-<section class="page-head page-head--compact on-dark"><div class="container page-head__inner">
-  <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li><a href="{% url 'core:proyectos' %}">Proyectos</a></li><li aria-current="page">Detalle</li></ol></nav>
-  <h1 class="page-head__title detail-title">{{ proyecto.titulo }}</h1><p class="page-head__lead">Proyecto de investigación del laboratorio</p>
-</div></section>
-<div class="container detail-grid">
-  <article class="detail-main"><h2>Sobre el proyecto</h2><div class="prose">{{ proyecto.descripcion|linebreaks }}</div>{% if proyecto.enlace %}<a class="btn btn--outline" href="{{ proyecto.enlace }}" target="_blank" rel="noopener noreferrer">Consultar recurso del proyecto ↗</a>{% endif %}</article>
-  <aside class="detail-aside">
-    {% if proyecto.imagen %}<img class="detail-photo" src="{{ proyecto.imagen.url }}" alt="Imagen del proyecto {{ proyecto.titulo }}">{% endif %}
-    {% if proyecto.linea %}<h3>Línea de investigación</h3><span class="tag" data-line="{{ proyecto.linea }}">{{ proyecto.get_linea_display }}</span>{% endif %}
-    <p><a href="{% url 'core:proyectos' %}">← Explorar otros proyectos</a></p>
-  </aside>
+<section class="px-head px-head--detail" aria-labelledby="px-project-title">
+    <div class="container px-head__inner">
+        <nav class="px-crumbs" aria-label="Ruta de navegación">
+            <a href="{% url 'core:home' %}">LIDeRA</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'core:proyectos' %}">Proyectos</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Detalle</span>
+        </nav>
+        <div class="px-detail-heading">
+            <p class="px-eyebrow px-eyebrow--on-dark">Proyecto de investigación</p>
+            <h1 id="px-project-title">{{ proyecto.titulo }}</h1>
+            {% if proyecto.linea %}
+                <span class="px-line px-line--on-dark" data-line="{{ proyecto.linea }}">
+                    <span class="px-line__dot" aria-hidden="true"></span>
+                    {{ proyecto.get_linea_display }}
+                </span>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<div class="px-page px-page--detail">
+    <div class="container">
+        <div class="px-detail-layout">
+            <article class="px-detail-article">
+                <p class="px-detail-article__intro">Sobre el proyecto</p>
+                <h2>Explorar la investigación</h2>
+                <div class="px-prose">{{ proyecto.descripcion|linebreaks }}</div>
+
+                {% if proyecto.enlace %}
+                    <div class="px-detail-source">
+                        <div>
+                            <span class="px-detail-source__label">Enlace de referencia</span>
+                            <p>Consulta el recurso externo asociado a esta investigación.</p>
+                        </div>
+                        <a href="{{ proyecto.enlace }}" target="_blank" rel="noopener noreferrer">
+                            Abrir recurso <span aria-hidden="true">↗</span>
+                        </a>
+                    </div>
+                {% endif %}
+            </article>
+
+            <aside class="px-detail-aside" aria-label="Información del proyecto">
+                {% if proyecto.imagen %}
+                    <figure class="px-detail-aside__image">
+                        <img src="{{ proyecto.imagen.url }}" alt="Imagen del proyecto {{ proyecto.titulo }}">
+                    </figure>
+                {% else %}
+                    <div class="px-visual px-visual--detail" data-line="{{ proyecto.linea|default:'general' }}" aria-hidden="true">
+                        <span class="px-visual__grid"></span>
+                        <span class="px-visual__axis px-visual__axis--one"></span>
+                        <span class="px-visual__axis px-visual__axis--two"></span>
+                        <span class="px-visual__core"></span>
+                        <span class="px-visual__particle px-visual__particle--a"></span>
+                        <span class="px-visual__particle px-visual__particle--b"></span>
+                        <span class="px-visual__caption">LIDeRA <span>·</span> Investigación</span>
+                    </div>
+                {% endif %}
+
+                <div class="px-detail-aside__facts">
+                    <h2>Ficha del proyecto</h2>
+                    <dl>
+                        <div>
+                            <dt>Ámbito</dt>
+                            <dd>Radiación y astropartículas</dd>
+                        </div>
+                        {% if proyecto.linea %}
+                            <div>
+                                <dt>Línea de investigación</dt>
+                                <dd>
+                                    <a href="{% url 'core:proyectos' %}?linea={{ proyecto.linea|urlencode }}" class="px-line" data-line="{{ proyecto.linea }}">
+                                        <span class="px-line__dot" aria-hidden="true"></span>
+                                        {{ proyecto.get_linea_display }}
+                                    </a>
+                                </dd>
+                            </div>
+                        {% endif %}
+                    </dl>
+                </div>
+            </aside>
+        </div>
+
+        <div class="px-detail-return">
+            <a href="{% url 'core:proyectos' %}" class="px-text-link">← Volver al catálogo de proyectos</a>
+            <a href="{% url 'core:publicaciones' %}" class="px-external-link">Explorar publicaciones ↗</a>
+        </div>
+    </div>
 </div>
 {% endblock %}

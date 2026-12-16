@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{% static 'lidera/publicaciones.css' %}?v=3">
     <link rel="stylesheet" href="{% static 'lidera/equipo.css' %}?v=3">
     <link rel="stylesheet" href="{% static 'lidera/sections.css' %}?v=3">
+    {% block extra_head %}{% endblock %}
 </head>
 <body class="section-{{ section|default:'inicio' }}">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
