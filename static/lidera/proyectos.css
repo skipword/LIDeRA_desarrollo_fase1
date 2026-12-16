@@ -212,6 +212,9 @@
   border-radius: 4px;
   font: 500 .74rem/1.35 var(--font-sans);
   text-decoration: none;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .px-line--on-dark { color: #edf3fc; background: #233652; border-color: color-mix(in srgb, var(--c) 65%, #27394f); }
 .px-line[href]:hover { border-color: var(--c); text-decoration: underline; }

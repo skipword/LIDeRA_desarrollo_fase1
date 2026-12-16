@@ -7,7 +7,7 @@
     <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li><a href="{% url 'core:agenda' %}">Agenda</a></li><li aria-current="page">Evento</li></ol></nav>
     <p class="schedule-detail-eyebrow">{{ evento.get_tipo_display }} · {{ evento.get_modalidad_display }}</p>
     <h1 id="agenda-detail-title" class="page-head__title schedule-detail-heading">{{ evento.titulo }}</h1>
-    {% if evento.linea %}<div class="schedule-detail-line"><span class="tag" data-line="{{ evento.linea }}">{{ evento.get_linea_display }}</span></div>{% endif %}
+    {% with relacionadas=evento.lineas.all %}{% if relacionadas %}<div class="schedule-detail-line">{% for l in relacionadas %}<span class="tag" data-line="{{ l.slug }}" style="--c: {{ l.color }}; --c-ink: {{ l.color_tinta }}">{{ l.nombre }}</span>{% endfor %}</div>{% endif %}{% endwith %}
   </div>
 </section>
 <div class="container schedule-detail">

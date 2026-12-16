@@ -53,6 +53,7 @@
                 {% for a in areas %}
                     <a class="px-filter{% if linea == a.code %} px-filter--active{% endif %}"
                        data-line="{{ a.code }}"
+                       style="--c: {{ a.color }}; --c-ink: {{ a.color_tinta }}"
                        href="{% url 'core:proyectos' %}?linea={{ a.code|urlencode }}"
                        {% if linea == a.code %}aria-current="page"{% endif %}>
                         <span class="px-filter__dot" aria-hidden="true"></span>
@@ -69,7 +70,8 @@
             </div>
 
             {% for p in proyectos %}
-                <article class="px-entry" data-line="{{ p.linea|default:'general' }}">
+                {% with principal=p.lineas.all|first %}
+                <article class="px-entry" data-line="{{ principal.slug|default:'general' }}" style="--c: {{ principal.color|default:'#73869a' }}; --c-ink: {{ principal.color_tinta|default:'#43505a' }}">
                     <div class="px-entry__index" aria-hidden="true">
                         <span>{{ forloop.counter|stringformat:'02d' }}</span>
                         <i></i>
@@ -78,12 +80,12 @@
                     <div class="px-entry__body">
                         <div class="px-entry__top">
                             <span class="px-entry__label">Proyecto de investigación</span>
-                            {% if p.linea %}
-                                <span class="px-line" data-line="{{ p.linea }}">
+                            {% for l in p.lineas.all %}
+                                <span class="px-line" data-line="{{ l.slug }}" style="--c: {{ l.color }}; --c-ink: {{ l.color_tinta }}">
                                     <span class="px-line__dot" aria-hidden="true"></span>
-                                    {{ p.get_linea_display }}
+                                    {{ l.nombre }}
                                 </span>
-                            {% endif %}
+                            {% endfor %}
                         </div>
 
                         <h3 class="px-entry__title">
@@ -108,7 +110,7 @@
                         {% if p.imagen %}
                             <img src="{{ p.imagen.url }}" alt="Imagen del proyecto {{ p.titulo }}" loading="lazy">
                         {% else %}
-                            <span class="px-visual" data-line="{{ p.linea|default:'general' }}" aria-hidden="true">
+                            <span class="px-visual" data-line="{{ principal.slug|default:'general' }}" style="--c: {{ principal.color|default:'#73869a' }}; --c-ink: {{ principal.color_tinta|default:'#43505a' }}" aria-hidden="true">
                                 <span class="px-visual__grid"></span>
                                 <span class="px-visual__axis px-visual__axis--one"></span>
                                 <span class="px-visual__axis px-visual__axis--two"></span>
@@ -121,6 +123,7 @@
                         <span class="px-entry__media-arrow" aria-hidden="true">↗</span>
                     </a>
                 </article>
+                {% endwith %}
             {% empty %}
                 <div class="px-empty">
                     <span class="px-empty__mark" aria-hidden="true">∅</span>

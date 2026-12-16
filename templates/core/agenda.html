@@ -37,7 +37,7 @@
       <div class="schedule-next__chips">
         <span class="schedule-kind">{{ destacado.get_tipo_display }}</span>
         <span class="schedule-mode">{{ destacado.get_modalidad_display }}</span>
-        {% if destacado.linea %}<span class="tag" data-line="{{ destacado.linea }}">{{ destacado.get_linea_display }}</span>{% endif %}
+        {% for l in destacado.lineas.all %}<span class="tag" data-line="{{ l.slug }}" style="--c: {{ l.color }}; --c-ink: {{ l.color_tinta }}">{{ l.nombre }}</span>{% endfor %}
       </div>
       <h3 id="schedule-next-title"><a href="{% url 'core:evento' destacado.slug %}">{{ destacado.titulo }}</a></h3>
       <p class="schedule-next__date">
@@ -90,7 +90,7 @@
             <span>{{ e.fecha_hora|date:'M'|upper }}{% if e.fecha_fin and e.fecha_fin|date:'Ym' != e.fecha_hora|date:'Ym' %} / {{ e.fecha_fin|date:'M'|upper }}{% endif %}</span>
           </div>
           <div class="schedule-event__main">
-            <div class="schedule-event__tags"><span class="schedule-kind">{{ e.get_tipo_display }}</span><span class="schedule-mode">{{ e.get_modalidad_display }}</span>{% if e.linea %}<span class="tag" data-line="{{ e.linea }}">{{ e.get_linea_display }}</span>{% endif %}</div>
+            <div class="schedule-event__tags"><span class="schedule-kind">{{ e.get_tipo_display }}</span><span class="schedule-mode">{{ e.get_modalidad_display }}</span>{% for l in e.lineas.all %}<span class="tag" data-line="{{ l.slug }}" style="--c: {{ l.color }}; --c-ink: {{ l.color_tinta }}">{{ l.nombre }}</span>{% endfor %}</div>
             <h4><a href="{% url 'core:evento' e.slug %}">{{ e.titulo }}</a></h4>
             <p class="schedule-event__where">{{ e.fecha_hora|time:'H:i' }}{% if e.lugar %} · {{ e.lugar }}{% endif %}</p>
             {% if e.descripcion %}<p class="schedule-event__desc">{{ e.descripcion|striptags|truncatewords:35 }}</p>{% endif %}

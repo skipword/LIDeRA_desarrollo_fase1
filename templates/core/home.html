@@ -31,7 +31,7 @@
           <div class="orbit__ring orbit__ring--inner" aria-hidden="true"></div>
           <div class="orbit__core" aria-hidden="true">
             <span>LIDeRA</span>
-            <span>5 líneas</span>
+            <span>{{ areas|length }} líneas</span>
           </div>
 
           <ul class="orbit__nodes" role="tablist" aria-label="Líneas de investigación">
@@ -42,6 +42,7 @@
                 type="button"
                 id="tab-{{ a.code }}"
                 data-line="{{ a.code }}"
+                style="--c: {{ a.color }}; --c-ink: {{ a.color_tinta }}"
                 aria-controls="reading"
                 aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
                 {% if not forloop.first %}tabindex="-1"{% endif %}
@@ -63,6 +64,7 @@
           role="tabpanel"
           aria-labelledby="tab-{{ areas.0.code }}"
           data-line="{{ areas.0.code }}"
+          style="--c: {{ areas.0.color }}; --c-ink: {{ areas.0.color_tinta }}"
         >
           <div class="reading__meta">
             <span class="reading__label">LÍNEA DE INVESTIGACIÓN</span>
@@ -111,7 +113,7 @@
               <p class="pub__authors">{{ p.autores }}</p>
               {% if p.fuente %}<p class="pub__venue">{{ p.fuente }}</p>{% endif %}
               <div class="pub__foot">
-                {% if p.linea %}<span class="tag" data-line="{{ p.linea }}">{{ p.get_linea_display }}</span>{% endif %}
+                {% for l in p.lineas.all %}<span class="tag" data-line="{{ l.slug }}" style="--c: {{ l.color }}; --c-ink: {{ l.color_tinta }}">{{ l.nombre }}</span>{% endfor %}
                 {% if p.doi_url %}<a class="more-link" href="{{ p.doi_url }}" target="_blank" rel="noopener noreferrer">DOI ↗</a>{% endif %}
               </div>
             </div>

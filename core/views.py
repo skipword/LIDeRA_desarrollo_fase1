@@ -7,18 +7,29 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
-from .data import AREAS, LINEA_CHOICES
-from .models import Evento, Investigador, Noticia, Proyecto, Publicacion
+from .models import Evento, Investigador, Linea, Noticia, Proyecto, Publicacion
 
 
 def context(section, title, **extra):
-    return {'section': section, 'title': title, 'areas': AREAS, **extra}
+    # Los textos, orden y colores de la órbita siempre proceden de la base de datos.
+    areas = [
+        {
+            'code': linea.slug,
+            'name': linea.nombre,
+            'short': linea.resumen,
+            'descripcion': linea.descripcion,
+            'color': linea.color,
+            'color_tinta': linea.color_tinta,
+        }
+        for linea in Linea.objects.all()
+    ]
+    return {'section': section, 'title': title, 'areas': areas, **extra}
 
 
 def home(request):
     return render(request, 'core/home.html', context(
         'inicio', 'Inicio',
-        ultimas_publicaciones=Publicacion.objects.all()[:3],
+        ultimas_publicaciones=Publicacion.objects.prefetch_related('lineas')[:3],
         ultimas_noticias=Noticia.objects.all()[:3],
         proximos_eventos=Evento.objects.filter(
             Q(fecha_hora__gte=timezone.now()) | Q(fecha_fin__gte=timezone.now())
@@ -30,7 +41,7 @@ def home(request):
 
 
 def publications(request):
-    base = Publicacion.objects.all()
+    base = Publicacion.objects.prefetch_related('lineas')
     q = request.GET.get('q', '').strip()
     tipo = request.GET.get('tipo', '').strip()
     anio = request.GET.get('anio', '').strip()
@@ -47,9 +58,8 @@ def publications(request):
     else:
         tipo = ''
 
-    valid_lines = dict(LINEA_CHOICES)
-    if linea in valid_lines:
-        base = base.filter(linea=linea)
+    if linea and Linea.objects.filter(slug=linea).exists():
+        base = base.filter(lineas__slug=linea)
     else:
         linea = ''
 
@@ -68,8 +78,20 @@ def publications(request):
         base = base.order_by('-anio', 'titulo')
 
     pagina = Paginator(base, 15).get_page(request.GET.get('page'))
-    counts_type = {x['tipo']: x['n'] for x in Publicacion.objects.values('tipo').annotate(n=Count('id'))}
-    counts_line = {x['linea']: x['n'] for x in Publicacion.objects.values('linea').annotate(n=Count('id'))}
+    counts_type = {
+        item['tipo']: item['n']
+        for item in Publicacion.objects.values('tipo').annotate(n=Count('id'))
+    }
+    lineas = [
+        {
+            'value': item.slug,
+            'label': item.nombre,
+            'count': item.n,
+            'color': item.color,
+            'color_tinta': item.color_tinta,
+        }
+        for item in Linea.objects.annotate(n=Count('publicaciones', distinct=True))
+    ]
     query = request.GET.copy()
     query.pop('page', None)
 
@@ -78,14 +100,13 @@ def publications(request):
         total=pagina.paginator.count,
         filters={'q': q, 'tipo': tipo, 'anio': anio, 'linea': linea, 'ordenar': ordenar},
         tipos=[{'value': key, 'label': label, 'count': counts_type.get(key, 0)} for key, label in valid_types.items()],
-        lineas=[{'value': key, 'label': label, 'count': counts_line.get(key, 0)} for key, label in LINEA_CHOICES],
-        anios=years, page_query=query.urlencode(),
+        lineas=lineas, anios=years, page_query=query.urlencode(),
     ))
 
 
 def team(request):
     q = request.GET.get('q', '').strip()
-    qs = Investigador.objects.prefetch_related('publicaciones')
+    qs = Investigador.objects.prefetch_related('publicaciones', 'lineas')
     if q:
         qs = qs.filter(Q(nombres__icontains=q) | Q(apellidos__icontains=q))
     members = sorted(qs, key=lambda x: (x.apellidos.casefold(), x.nombres.casefold()))
@@ -99,15 +120,19 @@ def team(request):
 
 
 def member_profile(request, slug):
-    miembro = get_object_or_404(Investigador.objects.prefetch_related('publicaciones'), slug=slug)
+    miembro = get_object_or_404(
+        Investigador.objects.prefetch_related('publicaciones', 'lineas'), slug=slug
+    )
     return render(request, 'core/profile.html', context('equipo', str(miembro), member=miembro))
 
 
 def projects(request):
-    linea = request.GET.get('linea', '')
-    if linea not in dict(LINEA_CHOICES):
+    linea = request.GET.get('linea', '').strip()
+    if linea and not Linea.objects.filter(slug=linea).exists():
         linea = ''
-    qs = Proyecto.objects.filter(linea=linea) if linea else Proyecto.objects.all()
+    qs = Proyecto.objects.prefetch_related('lineas')
+    if linea:
+        qs = qs.filter(lineas__slug=linea)
     return render(request, 'core/projects.html', context(
         'proyectos', 'Proyectos', proyectos=qs,
         total=qs.count(), linea=linea,
@@ -115,7 +140,7 @@ def projects(request):
 
 
 def project_detail(request, slug):
-    proyecto = get_object_or_404(Proyecto, slug=slug)
+    proyecto = get_object_or_404(Proyecto.objects.prefetch_related('lineas'), slug=slug)
     return render(request, 'core/project.html', context('proyectos', proyecto.titulo, proyecto=proyecto))
 
 
@@ -138,10 +163,7 @@ def news_detail(request, slug):
 
 
 def _eventos_activos(ahora):
-    # Incluye eventos de varios días que ya comenzaron pero todavía no terminan.
-    return Evento.objects.filter(
-        Q(fecha_hora__gte=ahora) | Q(fecha_fin__gte=ahora)
-    )
+    return Evento.objects.filter(Q(fecha_hora__gte=ahora) | Q(fecha_fin__gte=ahora))
 
 
 def _agrupar_eventos(eventos):
@@ -163,18 +185,16 @@ def agenda(request):
         estado = 'proximos'
     tipo = request.GET.get('tipo', '').strip()
     linea = request.GET.get('linea', '').strip()
-    tipos_validos = dict(Evento.TIPOS)
-    lineas_validas = dict(LINEA_CHOICES)
-    if tipo not in tipos_validos:
+    if tipo not in dict(Evento.TIPOS):
         tipo = ''
-    if linea not in lineas_validas:
+    if linea and not Linea.objects.filter(slug=linea).exists():
         linea = ''
 
-    base = Evento.objects.prefetch_related('participantes')
+    base = Evento.objects.prefetch_related('participantes', 'lineas')
     if tipo:
         base = base.filter(tipo=tipo)
     if linea:
-        base = base.filter(linea=linea)
+        base = base.filter(lineas__slug=linea)
 
     vigentes = base.filter(
         Q(fecha_hora__gte=ahora) | Q(fecha_fin__gte=ahora)
@@ -189,12 +209,13 @@ def agenda(request):
     else:
         eventos = list(vigentes)
         destacado = eventos[0] if eventos else None
-        eventos = eventos[1:]  # No duplicar el próximo evento destacado.
+        eventos = eventos[1:]
 
     return render(request, 'core/agenda.html', context(
         'agenda', 'Agenda',
         estado=estado, tipo=tipo, linea=linea,
-        tipos=Evento.TIPOS, lineas=LINEA_CHOICES,
+        tipos=Evento.TIPOS,
+        lineas=list(Linea.objects.values_list('slug', 'nombre')),
         grupos=_agrupar_eventos(eventos), destacado=destacado,
         total_vigentes=vigentes.count(), total_pasados=pasados.count(),
         total_filtrados=vigentes.count() if estado == 'proximos' else pasados.count(),
@@ -202,7 +223,9 @@ def agenda(request):
 
 
 def event_detail(request, slug):
-    evento = get_object_or_404(Evento.objects.prefetch_related('participantes'), slug=slug)
+    evento = get_object_or_404(
+        Evento.objects.prefetch_related('participantes', 'lineas'), slug=slug
+    )
     return render(request, 'core/event_detail.html', context(
         'agenda', evento.titulo, evento=evento,
     ))
@@ -219,16 +242,14 @@ def _ical_escape(valor):
 
 
 def _ical_fold(texto):
-    """Pliega líneas a 75 octetos, compatible con el formato RFC 5545."""
+    """Pliega líneas a 75 octetos, compatible con RFC 5545."""
     lineas = []
     for linea in texto.split('\n'):
         fragmento = ''
-        limite = 75
         for letra in linea:
-            if len((fragmento + letra).encode('utf-8')) > limite:
+            if len((fragmento + letra).encode('utf-8')) > 75:
                 lineas.append(fragmento)
                 fragmento = ' ' + letra
-                limite = 75
             else:
                 fragmento += letra
         lineas.append(fragmento)

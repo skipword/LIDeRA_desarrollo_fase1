@@ -2,10 +2,40 @@ from datetime import timedelta, timezone as datetime_timezone
 from urllib.parse import urlencode
 
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 from django.utils import timezone
 
-from .data import LINEA_CHOICES
+
+class Linea(models.Model):
+    """Línea científica compartida por investigadores, proyectos y contenidos."""
+    nombre = models.CharField(max_length=150, unique=True)
+    slug = models.SlugField(max_length=50, unique=True)
+    resumen = models.CharField(max_length=100, help_text='Nombre abreviado para la órbita del inicio.')
+    descripcion = models.TextField()
+    color = models.CharField(
+        max_length=7, default='#4cc9e8',
+        validators=[RegexValidator(r'^#[0-9a-fA-F]{6}$', 'Usa un color hexadecimal de seis dígitos, por ejemplo #4cc9e8.')],
+        help_text='Color hexadecimal utilizado por las etiquetas, filtros y órbita.',
+    )
+    orden = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ['orden', 'nombre']
+        verbose_name = 'Línea de investigación'
+        verbose_name_plural = 'Líneas de investigación'
+
+    def __str__(self):
+        return self.nombre
+
+    @property
+    def color_tinta(self):
+        """Versión más oscura para etiquetas sobre fondos claros."""
+        try:
+            channels = [int(self.color[i:i + 2], 16) for i in (1, 3, 5)]
+        except (ValueError, TypeError):
+            return '#245971'
+        return '#' + ''.join(f'{round(value * .58):02x}' for value in channels)
 
 
 class Investigador(models.Model):
@@ -14,6 +44,7 @@ class Investigador(models.Model):
     slug = models.SlugField(unique=True, max_length=200)
     biografia = models.TextField(blank=True)
     especializacion = models.CharField(max_length=250, blank=True)
+    lineas = models.ManyToManyField(Linea, related_name='investigadores', blank=True)
     foto = models.ImageField(upload_to='investigadores/', blank=True)
     google_scholar = models.URLField(blank=True)
     orcid = models.URLField(blank=True)
@@ -41,7 +72,7 @@ class Publicacion(models.Model):
         ],
         default='articulo',
     )
-    linea = models.CharField(max_length=12, choices=LINEA_CHOICES, blank=True)
+    lineas = models.ManyToManyField(Linea, related_name='publicaciones', blank=True)
     fuente = models.CharField(max_length=200, blank=True)
     doi = models.CharField(max_length=150, blank=True)
     enlace = models.URLField(blank=True)
@@ -70,7 +101,7 @@ class Proyecto(models.Model):
     titulo = models.CharField(max_length=200)
     slug = models.SlugField(unique=True, max_length=200)
     descripcion = models.TextField()
-    linea = models.CharField(max_length=12, choices=LINEA_CHOICES, blank=True)
+    lineas = models.ManyToManyField(Linea, related_name='proyectos', blank=True)
     imagen = models.ImageField(upload_to='proyectos/', blank=True)
     enlace = models.URLField(blank=True)
 
@@ -116,7 +147,7 @@ class Evento(models.Model):
     fecha_fin = models.DateTimeField(null=True, blank=True)
     tipo = models.CharField(max_length=16, choices=TIPOS, default='otro')
     modalidad = models.CharField(max_length=12, choices=MODALIDADES, default='pendiente')
-    linea = models.CharField(max_length=12, choices=LINEA_CHOICES, blank=True)
+    lineas = models.ManyToManyField(Linea, related_name='eventos', blank=True)
     participantes = models.ManyToManyField(
         Investigador, related_name='eventos', blank=True,
     )

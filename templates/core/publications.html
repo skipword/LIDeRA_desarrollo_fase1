@@ -28,7 +28,7 @@
         <div class="fgroup__chips">
           <label class="chip chip--radio {% if not filters.linea %}chip--selected{% endif %}"><input type="radio" name="linea" value="" {% if not filters.linea %}checked{% endif %}>Todas</label>
           {% for item in lineas %}
-          <label class="chip chip--radio" data-line="{{ item.value }}"><input type="radio" name="linea" value="{{ item.value }}" {% if filters.linea == item.value %}checked{% endif %}><span class="chip__dot" aria-hidden="true"></span>{{ item.label }}</label>
+          <label class="chip chip--radio" data-line="{{ item.value }}" style="--c: {{ item.color }}; --c-ink: {{ item.color_tinta }}"><input type="radio" name="linea" value="{{ item.value }}" {% if filters.linea == item.value %}checked{% endif %}><span class="chip__dot" aria-hidden="true"></span>{{ item.label }}</label>
           {% endfor %}
         </div>
       </fieldset>
@@ -79,7 +79,7 @@
             <p class="entry__authors">{{ pub.autores }}</p>
             {% if pub.fuente %}<p class="entry__venue">{{ pub.fuente }}</p>{% endif %}
             <div class="entry__foot">
-              {% if pub.linea %}<span class="tag entry__topic" data-line="{{ pub.linea }}">{{ pub.get_linea_display }}</span>{% endif %}
+              {% for l in pub.lineas.all %}<span class="tag entry__topic" data-line="{{ l.slug }}" style="--c: {{ l.color }}; --c-ink: {{ l.color_tinta }}">{{ l.nombre }}</span>{% endfor %}
               <div class="entry__actions">
                 {% if pub.doi_url %}<a class="act act--doi" href="{{ pub.doi_url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir DOI de {{ pub.titulo }}">DOI <span aria-hidden="true">↗</span></a>{% endif %}
                 {% if pub.enlace %}<a class="act" href="{{ pub.enlace }}" target="_blank" rel="noopener noreferrer">Publicación ↗</a>{% endif %}

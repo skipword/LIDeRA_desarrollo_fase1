@@ -10,7 +10,13 @@
     <ol class="detail-pub-list">{% for p in member.publicaciones.all %}<li><span class="mono">{{ p.anio }}</span><div><strong>{{ p.titulo }}</strong><p>{{ p.autores }}</p>{% if p.doi_url %}<a href="{{ p.doi_url }}" target="_blank" rel="noopener noreferrer">DOI ↗</a>{% endif %}</div></li>{% empty %}<li>No hay publicaciones asociadas en el sitio.</li>{% endfor %}</ol>
   </article>
   <aside class="detail-aside"><div class="avatar avatar--lg" aria-hidden="true">{% if member.foto %}<img src="{{ member.foto.url }}" alt="">{% else %}<span>{{ member.nombres|slice:':1' }}{{ member.apellidos|slice:':1' }}</span>{% endif %}</div>
-    <h3>Especialización</h3><p>{{ member.especializacion|default:'Información pendiente de actualización.' }}</p>
+    <h3>Líneas de investigación</h3>
+    <div class="team-modal__lines">
+      {% for l in member.lineas.all %}
+      <span class="tag" data-line="{{ l.slug }}" style="--c: {{ l.color }}; --c-ink: {{ l.color_tinta }}">{{ l.nombre }}</span>
+      {% empty %}<p>Sin líneas asignadas todavía.</p>{% endfor %}
+    </div>
+    {% if member.especializacion %}<h3>Especialización</h3><p>{{ member.especializacion }}</p>{% endif %}
     <h3>Enlaces académicos</h3>
     {% if member.google_scholar %}<p><a href="{{ member.google_scholar }}" target="_blank" rel="noopener noreferrer">Google Scholar ↗</a></p>{% endif %}
     {% if member.orcid %}<p><a href="{{ member.orcid }}" target="_blank" rel="noopener noreferrer">ORCID ↗</a></p>{% endif %}

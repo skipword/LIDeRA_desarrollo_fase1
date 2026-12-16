@@ -155,7 +155,9 @@ p { margin: 0; text-wrap: pretty; }
   background: color-mix(in srgb, var(--c) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
   border-radius: var(--r-sm);
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .tag::before {
   content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c);

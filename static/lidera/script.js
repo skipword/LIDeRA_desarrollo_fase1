@@ -35,6 +35,8 @@ if (orbit) {
       item.tabIndex = selected ? 0 : -1;
     });
     panel.dataset.line = line.code;
+    panel.style.setProperty('--c', line.color);
+    panel.style.setProperty('--c-ink', line.color_tinta);
     panel.setAttribute('aria-labelledby', tab.id);
     panel.querySelector('[data-reading-title]').textContent = line.name;
     panel.querySelector('[data-reading-text]').textContent = line.descripcion;

@@ -18,12 +18,12 @@
         <div class="px-detail-heading">
             <p class="px-eyebrow px-eyebrow--on-dark">Proyecto de investigación</p>
             <h1 id="px-project-title">{{ proyecto.titulo }}</h1>
-            {% if proyecto.linea %}
-                <span class="px-line px-line--on-dark" data-line="{{ proyecto.linea }}">
+            {% for l in proyecto.lineas.all %}
+                <span class="px-line px-line--on-dark" data-line="{{ l.slug }}" style="--c: {{ l.color }}; --c-ink: {{ l.color_tinta }}">
                     <span class="px-line__dot" aria-hidden="true"></span>
-                    {{ proyecto.get_linea_display }}
+                    {{ l.nombre }}
                 </span>
-            {% endif %}
+            {% endfor %}
         </div>
     </div>
 </section>
@@ -55,7 +55,7 @@
                         <img src="{{ proyecto.imagen.url }}" alt="Imagen del proyecto {{ proyecto.titulo }}">
                     </figure>
                 {% else %}
-                    <div class="px-visual px-visual--detail" data-line="{{ proyecto.linea|default:'general' }}" aria-hidden="true">
+                    {% with principal=proyecto.lineas.all|first %}<div class="px-visual px-visual--detail" data-line="{{ principal.slug|default:'general' }}" style="--c: {{ principal.color|default:'#73869a' }}; --c-ink: {{ principal.color_tinta|default:'#43505a' }}" aria-hidden="true">
                         <span class="px-visual__grid"></span>
                         <span class="px-visual__axis px-visual__axis--one"></span>
                         <span class="px-visual__axis px-visual__axis--two"></span>
@@ -63,7 +63,7 @@
                         <span class="px-visual__particle px-visual__particle--a"></span>
                         <span class="px-visual__particle px-visual__particle--b"></span>
                         <span class="px-visual__caption">LIDeRA <span>·</span> Investigación</span>
-                    </div>
+                    </div>{% endwith %}
                 {% endif %}
 
                 <div class="px-detail-aside__facts">
@@ -73,17 +73,21 @@
                             <dt>Ámbito</dt>
                             <dd>Radiación y astropartículas</dd>
                         </div>
-                        {% if proyecto.linea %}
+                        {% with relacionadas=proyecto.lineas.all %}
+                        {% if relacionadas %}
                             <div>
-                                <dt>Línea de investigación</dt>
+                                <dt>Líneas de investigación</dt>
                                 <dd>
-                                    <a href="{% url 'core:proyectos' %}?linea={{ proyecto.linea|urlencode }}" class="px-line" data-line="{{ proyecto.linea }}">
+                                    {% for l in relacionadas %}
+                                    <a href="{% url 'core:proyectos' %}?linea={{ l.slug|urlencode }}" class="px-line" data-line="{{ l.slug }}" style="--c: {{ l.color }}; --c-ink: {{ l.color_tinta }}">
                                         <span class="px-line__dot" aria-hidden="true"></span>
-                                        {{ proyecto.get_linea_display }}
+                                        {{ l.nombre }}
                                     </a>
+                                    {% endfor %}
                                 </dd>
                             </div>
                         {% endif %}
+                        {% endwith %}
                     </dl>
                 </div>
             </aside>

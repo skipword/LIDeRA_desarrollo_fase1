@@ -147,9 +147,14 @@
             <aside class="team-modal__aside" aria-label="Especialización y enlaces académicos">
                 <section class="team-modal__section">
                     <h3>Especialización y líneas</h3>
-                    <p class="team-modal__focus">
-                        {{ m.especializacion|default:'Especialización pendiente de actualización.' }}
-                    </p>
+                    <div class="team-modal__lines">
+                        {% for l in m.lineas.all %}
+                        <span class="tag" data-line="{{ l.slug }}" style="--c: {{ l.color }}; --c-ink: {{ l.color_tinta }}">{{ l.nombre }}</span>
+                        {% empty %}
+                        <span class="team-modal__muted">Líneas pendientes de asignación.</span>
+                        {% endfor %}
+                    </div>
+                    {% if m.especializacion %}<p class="team-modal__focus">{{ m.especializacion }}</p>{% endif %}
                 </section>
                 <section class="team-modal__section">
                     <h3>Enlaces académicos</h3>

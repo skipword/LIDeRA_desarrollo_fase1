@@ -520,3 +520,20 @@
         transition: none;
     }
 }
+
+/* Líneas gestionadas desde el administrador, sin cargos ni jerarquías. */
+.section-equipo .team-modal__lines,
+.detail-aside .team-modal__lines {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .5rem;
+    min-width: 0;
+    margin-bottom: .85rem;
+}
+.section-equipo .team-modal__lines .tag,
+.detail-aside .team-modal__lines .tag {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
