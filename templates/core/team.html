@@ -1,77 +1,175 @@
 {% extends 'core/base.html' %}
+
 {% block main %}
-<section class="page-head page-head--compact on-dark">
-  <div class="container page-head__inner">
-    <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li aria-current="page">Equipo</li></ol></nav>
-    <h1 class="page-head__title">Equipo del laboratorio</h1>
-    <p class="page-head__lead">Personas que comparten la investigación, la colaboración y el desarrollo científico en LIDeRA. El directorio está ordenado alfabéticamente.</p>
-  </div>
+<section class="page-head page-head--compact on-dark" aria-labelledby="team-title">
+    <div class="container page-head__inner">
+        <nav aria-label="Ruta de navegación">
+            <ol class="crumbs">
+                <li><a href="{% url 'core:home' %}">LIDeRA</a></li>
+                <li aria-current="page">Equipo</li>
+            </ol>
+        </nav>
+        <h1 id="team-title" class="page-head__title">Equipo del laboratorio</h1>
+        <p class="page-head__lead">
+            Un espacio de investigación compartida. Conoce a las personas que integran
+            LIDeRA y consulta sus perfiles académicos.
+        </p>
+    </div>
 </section>
-<div class="container team-layout" id="team">
-  <div class="team-tools">
-    <form action="{% url 'core:equipo' %}" method="get" class="team-search" role="search">
-      <label for="team-query" class="sr-only">Buscar integrantes</label>
-      <input id="team-query" name="q" class="select" type="search" value="{{ q }}" placeholder="Buscar por nombre o apellido">
-      <button class="btn btn--apply" type="submit">Buscar</button>
-    </form>
-    <p class="team-tools__count"><strong>{{ total }}</strong> integrante{{ total|pluralize }} · Orden alfabético</p>
-  </div>
-  <section class="team-directory" aria-label="Directorio académico">
-    <div class="team-directory__head"><h2>Directorio académico</h2><p>Nombres ordenados por apellido · Todos los integrantes comparten el mismo espacio.</p></div>
-    <ul class="people">
-    {% for m in miembros %}
-      <li class="member-item">
-        <button class="person" type="button" data-profile-open="perfil-{{ m.pk }}" aria-label="Ver perfil de {{ m.nombres }} {{ m.apellidos }}">
-          <span class="avatar" aria-hidden="true">
-            {% if m.foto %}<img src="{{ m.foto.url }}" alt="" loading="lazy">{% else %}<span>{{ m.nombres|slice:':1' }}{{ m.apellidos|slice:':1' }}</span>{% endif %}
-          </span>
-          <span class="person__body">
-            <strong class="person__name">{{ m.nombres }} {{ m.apellidos }}</strong>
-            <span class="person__focus">Investigación y colaboración científica</span>
-            <span class="person__more">Ver perfil académico ↗</span>
-          </span>
-        </button>
-        {% if m.google_scholar %}<a class="member-scholar" href="{{ m.google_scholar }}" target="_blank" rel="noopener noreferrer">Google Scholar ↗</a>{% endif %}
-      </li>
-    {% empty %}
-    <li class="empty"><h2 class="empty__title">No encontramos integrantes</h2><p class="empty__text">Prueba con otro nombre o revisa los registros del equipo.</p><a href="{% url 'core:equipo' %}" class="btn btn--outline">Ver equipo</a></li>
-    {% endfor %}
-    </ul>
-  </section>
+
+<div class="container team-shell">
+    <div class="team-toolbar">
+        <div class="team-toolbar__intro">
+            <p class="team-eyebrow">Directorio académico</p>
+            <h2>Las personas detrás de la investigación</h2>
+            <p>Todos los integrantes aparecen con la misma importancia, en orden alfabético por apellido.</p>
+        </div>
+        <form class="team-toolbar__search" method="get" action="{% url 'core:equipo' %}" role="search">
+            <label for="team-query">Buscar integrante</label>
+            <div class="team-toolbar__search-row">
+                <input
+                    id="team-query"
+                    class="select"
+                    type="search"
+                    name="q"
+                    value="{{ q }}"
+                    placeholder="Nombre o apellido"
+                    autocomplete="off"
+                >
+                <button type="submit" class="btn btn--apply">Buscar</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="team-directory-bar">
+        <p><strong>{{ total }}</strong> integrante{{ total|pluralize }}{% if q %} para «{{ q }}»{% endif %}</p>
+        {% if q %}<a class="team-clear" href="{% url 'core:equipo' %}">Limpiar búsqueda</a>{% endif %}
+    </div>
+
+    {% if grupos %}
+    <nav class="team-alphabet" aria-label="Índice alfabético por apellido">
+        <span>Apellidos</span>
+        {% for grupo in grupos %}
+            <a href="#letra-{{ grupo.letra }}">{{ grupo.letra }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+
+    <section class="team-directory" aria-label="Integrantes de LIDeRA">
+        <ul class="team-cards">
+            {% for grupo in grupos %}
+                {% for m in grupo.miembros %}
+                <li class="team-card" {% if forloop.first %}id="letra-{{ grupo.letra }}"{% endif %}>
+                    <button
+                        type="button"
+                        class="team-card__open"
+                        data-profile-open="perfil-{{ m.pk }}"
+                        aria-label="Ver perfil académico de {{ m.nombres }} {{ m.apellidos }}"
+                    >
+                        <span class="avatar team-card__avatar" aria-hidden="true">
+                            {% if m.foto %}
+                                <img src="{{ m.foto.url }}" alt="" loading="lazy">
+                            {% else %}
+                                <span>{{ m.nombres|slice:':1' }}{{ m.apellidos|slice:':1' }}</span>
+                            {% endif %}
+                        </span>
+                        <span class="team-card__body">
+                            <strong class="team-card__name">{{ m.nombres }} {{ m.apellidos }}</strong>
+                            <span class="team-card__meta">Integrante de LIDeRA</span>
+                            <span class="team-card__action">Consultar perfil <span aria-hidden="true">↗</span></span>
+                        </span>
+                    </button>
+                    {% if m.google_scholar %}
+                        <a class="team-card__scholar" href="{{ m.google_scholar }}" target="_blank" rel="noopener noreferrer">
+                            Google Scholar <span aria-hidden="true">↗</span>
+                        </a>
+                    {% else %}
+                        <span class="team-card__footer">Perfil académico</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            {% empty %}
+                <li class="team-empty">
+                    <h2>No encontramos integrantes</h2>
+                    <p>Prueba otro nombre o vuelve a consultar el directorio completo.</p>
+                    <a class="btn btn--outline" href="{% url 'core:equipo' %}">Ver todo el equipo</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
 </div>
 
-{% for grupo in grupos %}{% for m in grupo.miembros %}
-<dialog class="profile" id="perfil-{{ m.pk }}" aria-labelledby="perfil-titulo-{{ m.pk }}">
-  <div class="profile__head">
-    <div class="avatar avatar--lg" aria-hidden="true">{% if m.foto %}<img src="{{ m.foto.url }}" alt="">{% else %}<span>{{ m.nombres|slice:':1' }}{{ m.apellidos|slice:':1' }}</span>{% endif %}</div>
-    <div><h2 id="perfil-titulo-{{ m.pk }}" class="profile__name">{{ m.nombres }} {{ m.apellidos }}</h2><p class="profile__aff">Laboratorio de Investigación de Radiación y Astropartículas</p></div>
-    <button type="button" class="profile__close" data-profile-close aria-label="Cerrar perfil">✕</button>
-  </div>
-  <div class="profile__body">
-    <div>
-      <h3 class="profile__h">Sobre su trayectoria</h3>
-      <p class="profile__bio">{{ m.biografia|default:'Biografía pendiente de actualización.'|linebreaksbr }}</p>
-      <h3 class="profile__h">Publicaciones asociadas</h3>
-      <ul class="profile__pubs">
-        {% for p in m.publicaciones.all|slice:':4' %}
-        <li><span class="y">{{ p.anio }}</span><span class="t">{{ p.titulo }}</span></li>
-        {% empty %}<li><span class="t">Aún no hay publicaciones asociadas en el sitio.</span></li>{% endfor %}
-      </ul>
-    </div>
-    <aside class="profile__side">
-      <div><h3 class="profile__h">Especialización / líneas</h3><p class="profile__bio">{{ m.especializacion|default:'Información pendiente de actualización.' }}</p></div>
-      <div><h3 class="profile__h">Perfiles y contacto</h3><ul class="contact">
-        {% if m.google_scholar %}<li><a href="{{ m.google_scholar }}" target="_blank" rel="noopener noreferrer">Google Scholar ↗</a></li>{% endif %}
-        {% if m.orcid %}<li><a href="{{ m.orcid }}" target="_blank" rel="noopener noreferrer">ORCID ↗</a></li>{% endif %}
-        {% if m.correo %}<li><a href="mailto:{{ m.correo }}">{{ m.correo }}</a></li>{% endif %}
-      </ul></div>
-      <p class="profile__stat"><strong>{{ m.publicaciones.count }}</strong> publicaci{{ m.publicaciones.count|pluralize:'ón,ones' }} asociada{{ m.publicaciones.count|pluralize }}</p>
-    </aside>
-  </div>
-  <div class="profile__foot">
-    <a href="{% url 'core:perfil' m.slug %}" class="btn btn--outline btn--sm">Abrir perfil completo ↗</a>
-    <button type="button" class="btn btn--outline btn--sm" data-profile-close>Cerrar</button>
-  </div>
-</dialog>
-{% endfor %}{% endfor %}
+{% for grupo in grupos %}
+    {% for m in grupo.miembros %}
+    <dialog class="profile team-modal" id="perfil-{{ m.pk }}" aria-labelledby="perfil-titulo-{{ m.pk }}">
+        <div class="team-modal__head">
+            <span class="avatar avatar--lg" aria-hidden="true">
+                {% if m.foto %}
+                    <img src="{{ m.foto.url }}" alt="">
+                {% else %}
+                    <span>{{ m.nombres|slice:':1' }}{{ m.apellidos|slice:':1' }}</span>
+                {% endif %}
+            </span>
+            <div class="team-modal__identity">
+                <p class="team-modal__eyebrow">Perfil académico · LIDeRA</p>
+                <h2 id="perfil-titulo-{{ m.pk }}">{{ m.nombres }} {{ m.apellidos }}</h2>
+                <p>Laboratorio de Investigación de Radiación y Astropartículas</p>
+            </div>
+            <button class="team-modal__close" type="button" data-profile-close aria-label="Cerrar perfil">×</button>
+        </div>
+
+        <div class="team-modal__content">
+            <div class="team-modal__main">
+                <section class="team-modal__section">
+                    <h3>Trayectoria e investigación</h3>
+                    <p class="team-modal__bio">{{ m.biografia|default:'Biografía pendiente de actualización.'|linebreaksbr }}</p>
+                </section>
+
+                <section class="team-modal__section">
+                    <h3>Publicaciones asociadas</h3>
+                    <ol class="team-modal__publications">
+                        {% for p in m.publicaciones.all|slice:':4' %}
+                        <li>
+                            <span class="team-modal__year">{{ p.anio }}</span>
+                            <div>
+                                <strong>{{ p.titulo }}</strong>
+                                {% if p.fuente %}<small>{{ p.fuente }}</small>{% endif %}
+                                {% if p.doi_url %}<a href="{{ p.doi_url }}" target="_blank" rel="noopener noreferrer">DOI ↗</a>{% elif p.enlace %}<a href="{{ p.enlace }}" target="_blank" rel="noopener noreferrer">Ver publicación ↗</a>{% endif %}
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="team-modal__no-publications">Todavía no hay publicaciones asociadas a este perfil.</li>
+                        {% endfor %}
+                    </ol>
+                </section>
+            </div>
+
+            <aside class="team-modal__aside" aria-label="Especialización y enlaces académicos">
+                <section class="team-modal__section">
+                    <h3>Especialización y líneas</h3>
+                    <p class="team-modal__focus">
+                        {{ m.especializacion|default:'Especialización pendiente de actualización.' }}
+                    </p>
+                </section>
+                <section class="team-modal__section">
+                    <h3>Enlaces académicos</h3>
+                    <ul class="team-modal__links">
+                        {% if m.google_scholar %}<li><a href="{{ m.google_scholar }}" target="_blank" rel="noopener noreferrer">Google Scholar ↗</a></li>{% endif %}
+                        {% if m.orcid %}<li><a href="{{ m.orcid }}" target="_blank" rel="noopener noreferrer">ORCID ↗</a></li>{% endif %}
+                        {% if m.correo %}<li><a href="mailto:{{ m.correo }}">{{ m.correo }}</a></li>{% endif %}
+                        {% if not m.google_scholar and not m.orcid and not m.correo %}
+                            <li class="team-modal__muted">Enlaces pendientes de registro.</li>
+                        {% endif %}
+                    </ul>
+                </section>
+            </aside>
+        </div>
+
+        <div class="team-modal__foot">
+            <a href="{% url 'core:perfil' m.slug %}" class="btn btn--apply">Ver perfil completo ↗</a>
+            <button class="btn btn--outline" type="button" data-profile-close>Cerrar</button>
+        </div>
+    </dialog>
+    {% endfor %}
+{% endfor %}
 {% endblock %}
