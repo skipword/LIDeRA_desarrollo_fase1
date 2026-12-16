@@ -7,10 +7,10 @@
   font: 500 .75rem / 1.4 var(--font-mono);
 }
 .schedule-intro {
-  display: grid; grid-template-columns: 1fr minmax(0, .6fr);
-  align-items: end; gap: 3rem; margin-bottom: 2.5rem;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  align-items: end; gap: 0; margin-bottom: 2.5rem;
 }
-.schedule-intro h2 { margin-top: .7rem; font-size: clamp(2.5rem, 4.8vw, 4.2rem); }
+.schedule-intro h2 { margin-top: 0; font-size: clamp(2.5rem, 4.8vw, 4.2rem); }
 .schedule-intro h2 em { color: var(--accent-ink); font-weight: 400; }
 .schedule-intro > p { max-width: 31rem; color: var(--ink-2); }
 .schedule-controls {

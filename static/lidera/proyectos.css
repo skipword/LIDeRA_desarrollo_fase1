@@ -79,14 +79,14 @@
 }
 .px-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, .75fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(2rem, 5vw, 6rem);
   align-items: end;
   padding-block: clamp(3rem, 5vw, 5rem) clamp(2.4rem, 4vw, 3.6rem);
   border-bottom: 1px solid #d9e0ea;
 }
 .px-intro h2 {
-  margin-top: .75rem;
+  margin-top: 0;
   color: #1d2b43;
   font: 400 clamp(2.35rem, 4.3vw, 4.25rem)/1.06 var(--font-serif);
   letter-spacing: -.025em;

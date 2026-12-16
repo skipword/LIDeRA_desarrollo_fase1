@@ -117,3 +117,31 @@
         grid-column: auto;
     }
 }
+
+/* Contacto académico visible y accesible, sin presentarlo como correo institucional. */
+.site-footer .footer__identity .footer__contact {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .2rem;
+}
+
+.site-footer .footer__contact span {
+    color: #f5f8ff;
+    font-weight: 600;
+}
+
+.site-footer .footer__contact a {
+    color: #bdc9dc;
+    text-decoration: underline;
+    text-decoration-color: rgba(189, 201, 220, .55);
+    text-underline-offset: .2rem;
+    overflow-wrap: anywhere;
+}
+
+.site-footer .footer__contact a:hover,
+.site-footer .footer__contact a:focus-visible {
+    color: #64dacf;
+    text-decoration-color: currentColor;
+}
