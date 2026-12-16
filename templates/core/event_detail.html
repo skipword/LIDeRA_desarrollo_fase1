@@ -1,5 +1,15 @@
 {% extends 'core/base.html' %}
 {% block main %}
-<section class="page-intro page-intro-compact"><div class="container"><p class="breadcrumbs"><a href="{% url 'core:home' %}">Inicio</a><span aria-hidden="true">/</span><a href="{% url 'core:agenda' %}">Agenda</a><span aria-hidden="true">/</span>Evento</p><p class="eyebrow eyebrow-light">Evento científico</p><h1>{{ evento.titulo }}</h1></div></section>
-<section class="section-space"><div class="container event-detail-layout"><div class="event-detail-main"><h2>Acerca del evento</h2><div class="reading-text">{{ evento.descripcion|default:'Información del evento pendiente de actualización.'|linebreaks }}</div>{% if evento.enlace %}<a class="button button-primary" href="{{ evento.enlace }}" target="_blank" rel="noopener noreferrer">Consultar información del evento ↗</a>{% endif %}</div><aside class="event-facts"><p class="eyebrow">Información práctica</p><div><span>Fecha</span><strong>{{ evento.fecha_hora|date:'l d F Y' }}</strong></div><div><span>Hora</span><strong>{{ evento.fecha_hora|time:'H:i' }} (Colombia)</strong></div>{% if evento.lugar %}<div><span>Lugar</span><strong>{{ evento.lugar }}</strong></div>{% endif %}<a class="text-link" href="{% url 'core:agenda' %}">Volver a la agenda ↗</a></aside></div></section>
+<section class="page-head page-head--compact on-dark"><div class="container page-head__inner">
+  <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li><a href="{% url 'core:agenda' %}">Agenda</a></li><li aria-current="page">Evento</li></ol></nav>
+  <h1 class="page-head__title detail-title">{{ evento.titulo }}</h1><p class="page-head__lead">Actividad científica</p>
+</div></section>
+<div class="container detail-grid">
+  <article class="detail-main"><h2>Descripción del evento</h2><div class="prose">{{ evento.descripcion|default:'Información del evento por confirmar.'|linebreaks }}</div></article>
+  <aside class="detail-aside"><h3>Información práctica</h3>
+    <dl class="event-info"><dt>Fecha</dt><dd>{{ evento.fecha_hora|date:'d F Y' }}</dd><dt>Hora</dt><dd>{{ evento.fecha_hora|time:'H:i' }} (Colombia)</dd>{% if evento.lugar %}<dt>Lugar</dt><dd>{{ evento.lugar }}</dd>{% endif %}</dl>
+    {% if evento.enlace %}<p><a class="btn btn--outline btn--sm" href="{{ evento.enlace }}" target="_blank" rel="noopener noreferrer">Información / Inscripción ↗</a></p>{% endif %}
+    <p><a href="{% url 'core:agenda' %}">← Ver agenda completa</a></p>
+  </aside>
+</div>
 {% endblock %}

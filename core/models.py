@@ -1,6 +1,8 @@
 from django.db import models
 from django.utils import timezone
 
+from .data import LINEA_CHOICES
+
 
 class Investigador(models.Model):
     nombres = models.CharField(max_length=100)
@@ -30,17 +32,17 @@ class Publicacion(models.Model):
             ('articulo', 'Artículo'),
             ('ponencia', 'Ponencia'),
             ('tesis', 'Tesis'),
+            ('preprint', 'Preprint'),
             ('otro', 'Otro'),
         ],
         default='articulo',
     )
+    linea = models.CharField(max_length=12, choices=LINEA_CHOICES, blank=True)
     fuente = models.CharField(max_length=200, blank=True)
     doi = models.CharField(max_length=150, blank=True)
     enlace = models.URLField(blank=True)
     investigadores = models.ManyToManyField(
-        Investigador,
-        related_name='publicaciones',
-        blank=True,
+        Investigador, related_name='publicaciones', blank=True,
     )
 
     class Meta:
@@ -52,7 +54,6 @@ class Publicacion(models.Model):
 
     @property
     def doi_url(self):
-        """Acepta un DOI simple o una URL DOI completa desde el administrador."""
         doi = self.doi.strip()
         for prefix in ('https://doi.org/', 'http://doi.org/', 'doi:'):
             if doi.lower().startswith(prefix):
@@ -65,6 +66,7 @@ class Proyecto(models.Model):
     titulo = models.CharField(max_length=200)
     slug = models.SlugField(unique=True, max_length=200)
     descripcion = models.TextField()
+    linea = models.CharField(max_length=12, choices=LINEA_CHOICES, blank=True)
     imagen = models.ImageField(upload_to='proyectos/', blank=True)
     enlace = models.URLField(blank=True)
 

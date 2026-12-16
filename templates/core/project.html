@@ -1,5 +1,15 @@
 {% extends 'core/base.html' %}
 {% block main %}
-<section class="page-intro page-intro-compact"><div class="container"><p class="breadcrumbs"><a href="{% url 'core:home' %}">Inicio</a><span aria-hidden="true">/</span><a href="{% url 'core:proyectos' %}">Proyectos</a><span aria-hidden="true">/</span>Detalle</p><p class="eyebrow eyebrow-light">Proyecto de investigación</p><h1>{{ proyecto.titulo }}</h1></div></section>
-<section class="section-space"><div class="container project-detail-layout"><div class="project-detail-main">{% if proyecto.imagen %}<figure class="project-detail-image"><img src="{{ proyecto.imagen.url }}" alt="Imagen del proyecto {{ proyecto.titulo }}"><figcaption>Imagen asociada al proyecto</figcaption></figure>{% endif %}<h2>Sobre el proyecto</h2><div class="reading-text">{{ proyecto.descripcion|linebreaks }}</div></div><aside class="detail-aside"><p class="eyebrow">Información complementaria</p><p>Más información y recursos asociados, cuando estén disponibles.</p>{% if proyecto.enlace %}<a class="button button-outline" href="{{ proyecto.enlace }}" target="_blank" rel="noopener noreferrer">Consultar recurso externo ↗</a>{% endif %}<a class="text-link" href="{% url 'core:proyectos' %}">Ver todos los proyectos ↗</a></aside></div></section>
+<section class="page-head page-head--compact on-dark"><div class="container page-head__inner">
+  <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li><a href="{% url 'core:proyectos' %}">Proyectos</a></li><li aria-current="page">Detalle</li></ol></nav>
+  <h1 class="page-head__title detail-title">{{ proyecto.titulo }}</h1><p class="page-head__lead">Proyecto de investigación del laboratorio</p>
+</div></section>
+<div class="container detail-grid">
+  <article class="detail-main"><h2>Sobre el proyecto</h2><div class="prose">{{ proyecto.descripcion|linebreaks }}</div>{% if proyecto.enlace %}<a class="btn btn--outline" href="{{ proyecto.enlace }}" target="_blank" rel="noopener noreferrer">Consultar recurso del proyecto ↗</a>{% endif %}</article>
+  <aside class="detail-aside">
+    {% if proyecto.imagen %}<img class="detail-photo" src="{{ proyecto.imagen.url }}" alt="Imagen del proyecto {{ proyecto.titulo }}">{% endif %}
+    {% if proyecto.linea %}<h3>Línea de investigación</h3><span class="tag" data-line="{{ proyecto.linea }}">{{ proyecto.get_linea_display }}</span>{% endif %}
+    <p><a href="{% url 'core:proyectos' %}">← Explorar otros proyectos</a></p>
+  </aside>
+</div>
 {% endblock %}

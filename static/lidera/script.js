@@ -1,95 +1,121 @@
 'use strict';
 
-document.addEventListener('DOMContentLoaded', () => {
-    // Navegación móvil: un único menú para todo el sitio.
-    const menuButton = document.querySelector('[data-menu-button]');
-    const navigation = document.getElementById('site-nav');
-    if (menuButton && navigation) {
-        menuButton.addEventListener('click', () => {
-            const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
-            menuButton.setAttribute('aria-expanded', String(!isOpen));
-            menuButton.setAttribute('aria-label', isOpen ? 'Abrir menú' : 'Cerrar menú');
-            navigation.classList.toggle('is-open', !isOpen);
-        });
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && navigation.classList.contains('is-open')) {
-                navigation.classList.remove('is-open');
-                menuButton.setAttribute('aria-expanded', 'false');
-                menuButton.setAttribute('aria-label', 'Abrir menú');
-                menuButton.focus();
-            }
-        });
+// Navegación móvil
+const navButton = document.querySelector('[data-nav-toggle]');
+const nav = document.getElementById('site-nav');
+if (navButton && nav) {
+  const closeNav = () => {
+    nav.dataset.open = 'false';
+    navButton.setAttribute('aria-expanded', 'false');
+  };
+  navButton.addEventListener('click', () => {
+    const isOpen = nav.dataset.open === 'true';
+    nav.dataset.open = String(!isOpen);
+    navButton.setAttribute('aria-expanded', String(!isOpen));
+  });
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeNav));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeNav();
+  });
+}
+
+// Órbita: tabulación accesible con mouse, teclado y panel informativo
+const orbit = document.querySelector('[data-orbit]');
+if (orbit) {
+  const dataNode = document.getElementById('lidera-lines');
+  const lines = dataNode ? JSON.parse(dataNode.textContent) : [];
+  const tabs = Array.from(orbit.querySelectorAll('.node[role="tab"]'));
+  const panel = orbit.querySelector('#reading');
+  const select = (tab, focus = false) => {
+    const line = lines.find(item => item.code === tab.dataset.line);
+    if (!line || !panel) return;
+    tabs.forEach(item => {
+      const selected = item === tab;
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+    });
+    panel.dataset.line = line.code;
+    panel.setAttribute('aria-labelledby', tab.id);
+    panel.querySelector('[data-reading-title]').textContent = line.name;
+    panel.querySelector('[data-reading-text]').textContent = line.descripcion;
+    panel.querySelector('[data-reading-link]').href = `/proyectos/?linea=${encodeURIComponent(line.code)}`;
+    if (focus) tab.focus();
+  };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', event => {
+      let next;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      if (next !== undefined) {
+        event.preventDefault();
+        select(tabs[next], true);
+      }
+    });
+  });
+}
+
+// Filtros de la biblioteca en pantallas pequeñas
+const filters = document.querySelector('[data-filters]');
+const filtersToggle = document.querySelector('[data-filters-toggle]');
+if (filters && filtersToggle) {
+  filtersToggle.addEventListener('click', () => {
+    const isOpen = filters.dataset.open === 'true';
+    filters.dataset.open = String(!isOpen);
+    filtersToggle.setAttribute('aria-expanded', String(!isOpen));
+  });
+}
+
+// Ordenación con GET, manteniendo la búsqueda y filtros actuales
+for (const element of document.querySelectorAll('[data-auto-submit]')) {
+  element.addEventListener('change', () => element.form?.requestSubmit());
+}
+
+// Ventanas nativas de perfiles; Escape y foco son gestionados por <dialog>
+for (const trigger of document.querySelectorAll('[data-profile-open]')) {
+  trigger.addEventListener('click', () => {
+    const dialog = document.getElementById(trigger.dataset.profileOpen);
+    if (dialog?.showModal) dialog.showModal();
+  });
+}
+for (const trigger of document.querySelectorAll('[data-profile-close]')) {
+  trigger.addEventListener('click', () => trigger.closest('dialog')?.close());
+}
+for (const dialog of document.querySelectorAll('dialog.profile')) {
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+}
+
+// Copia de citas bibliográficas desde datos reales, sin dependencias externas
+const toast = document.getElementById('toast');
+let toastTimeout;
+function notify(message) {
+  if (!toast) return;
+  toast.textContent = message;
+  toast.dataset.show = 'true';
+  window.clearTimeout(toastTimeout);
+  toastTimeout = window.setTimeout(() => toast.dataset.show = 'false', 2600);
+}
+for (const trigger of document.querySelectorAll('[data-copy-citation]')) {
+  trigger.addEventListener('click', async () => {
+    const citation = trigger.dataset.citation;
+    try {
+      await navigator.clipboard.writeText(citation);
+      notify('Cita copiada al portapapeles');
+    } catch {
+      // Alternativa para contextos sin acceso a Clipboard API
+      const temp = document.createElement('textarea');
+      temp.value = citation;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.append(temp);
+      temp.select();
+      const copied = document.execCommand('copy');
+      temp.remove();
+      notify(copied ? 'Cita copiada al portapapeles' : 'No se pudo copiar la cita');
     }
-
-    // Órbita: datos procedentes de core/data.py, insertados con json_script.
-    const orbit = document.querySelector('[data-orbit]');
-    const areaJSON = document.getElementById('areas-json');
-    if (orbit && areaJSON) {
-        const areas = JSON.parse(areaJSON.textContent);
-        const tabs = [...orbit.querySelectorAll('[role="tab"][data-area]')];
-        const panel = document.getElementById('linea-detalle');
-        const title = orbit.querySelector('[data-line-title]');
-        const description = orbit.querySelector('[data-line-description]');
-        const accent = orbit.querySelector('.orbit-description-accent');
-        const colors = { clima: '#bc8c38', muografia: '#58b7cb', humedad: '#6bb387', instrumentacion: '#a994ea', simulacion: '#8eace8' };
-
-        function activate(tab, moveFocus = false) {
-            const area = areas.find((item) => item.code === tab.dataset.area);
-            if (!area) return;
-            tabs.forEach((button) => {
-                const active = button === tab;
-                button.setAttribute('aria-selected', String(active));
-                button.tabIndex = active ? 0 : -1;
-            });
-            title.textContent = area.name;
-            description.textContent = area.descripcion;
-            panel.setAttribute('aria-labelledby', tab.id);
-            accent.style.backgroundColor = colors[area.code] || '#58b7cb';
-            if (moveFocus) tab.focus();
-        }
-
-        tabs.forEach((tab, index) => {
-            tab.addEventListener('click', () => activate(tab));
-            tab.addEventListener('keydown', (event) => {
-                if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') return;
-                event.preventDefault();
-                let target = index;
-                if (event.key === 'ArrowRight') target = (index + 1) % tabs.length;
-                if (event.key === 'ArrowLeft') target = (index - 1 + tabs.length) % tabs.length;
-                if (event.key === 'Home') target = 0;
-                if (event.key === 'End') target = tabs.length - 1;
-                activate(tabs[target], true);
-            });
-        });
-        if (tabs.length) activate(tabs[0]);
-    }
-
-    // Ventanas de perfil: <dialog> nativo, sin librerías.
-    document.querySelectorAll('[data-open-dialog]').forEach((button) => {
-        button.addEventListener('click', () => {
-            const dialog = document.getElementById(button.dataset.openDialog);
-            if (dialog) dialog.showModal();
-        });
-    });
-    document.querySelectorAll('[data-close-dialog]').forEach((button) => {
-        button.addEventListener('click', () => button.closest('dialog')?.close());
-    });
-    document.querySelectorAll('dialog.member-dialog').forEach((dialog) => {
-        dialog.addEventListener('click', (event) => {
-            if (event.target === dialog) dialog.close();
-        });
-    });
-
-    // Copia de referencias bibliográficas existentes.
-    document.querySelectorAll('[data-copy]').forEach((button) => {
-        button.addEventListener('click', async () => {
-            try {
-                await navigator.clipboard.writeText(button.dataset.copy);
-                button.textContent = 'Cita copiada';
-                button.setAttribute('aria-label', 'Cita copiada al portapapeles');
-            } catch {
-                button.textContent = 'No se pudo copiar';
-            }
-        });
-    });
-});
+  });
+}

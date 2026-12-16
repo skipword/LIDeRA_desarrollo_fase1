@@ -1,17 +1,18 @@
 {% extends 'core/base.html' %}
 {% block main %}
-<section class="page-intro page-intro-compact">
-    <div class="container"><p class="breadcrumbs"><a href="{% url 'core:home' %}">Inicio</a><span aria-hidden="true">/</span> Agenda</p><p class="eyebrow eyebrow-light">Calendario científico</p><h1>Agenda</h1><p>Seminarios, congresos, conferencias y encuentros de interés académico.</p></div>
-</section>
-<section class="section-space agenda-section"><div class="container agenda-layout">
-    <div class="agenda-primary"><div class="section-subheading"><h2>Próximos eventos</h2><p>Ordenados por fecha</p></div>
-        {% regroup proximos by fecha_hora|date:'F Y' as meses %}
-        {% for mes in meses %}
-        <section class="agenda-month"><h3>{{ mes.grouper }}</h3>{% for e in mes.list %}
-            <article class="agenda-event"><div class="agenda-date"><strong>{{ e.fecha_hora|date:'d' }}</strong><span>{{ e.fecha_hora|date:'M' }}</span></div><div class="agenda-event-copy"><time class="mono tiny" datetime="{{ e.fecha_hora|date:'c' }}">{{ e.fecha_hora|time:'H:i' }} · Hora de Colombia</time><h4><a href="{% url 'core:evento' e.slug %}">{{ e.titulo }}</a></h4>{% if e.lugar %}<p>{{ e.lugar }}</p>{% endif %}{% if e.descripcion %}<p>{{ e.descripcion|striptags|truncatewords:20 }}</p>{% endif %}<a class="text-link" href="{% url 'core:evento' e.slug %}">Detalles del evento <span aria-hidden="true">↗</span></a></div></article>
-        {% endfor %}</section>
-        {% empty %}<div class="empty-state"><h2>No hay eventos próximos</h2><p>Los eventos futuros registrados desde Django Admin aparecerán aquí automáticamente.</p></div>{% endfor %}
-    </div>
-    <aside class="agenda-aside"><div class="agenda-aside-box"><p class="eyebrow">Archivo</p><h2>Eventos anteriores</h2>{% for e in anteriores %}<div class="past-event"><time class="mono tiny" datetime="{{ e.fecha_hora|date:'c' }}">{{ e.fecha_hora|date:'d M Y' }}</time><a href="{% url 'core:evento' e.slug %}">{{ e.titulo }}</a></div>{% empty %}<p>No hay eventos anteriores registrados.</p>{% endfor %}</div></aside>
+<section class="page-head page-head--compact on-dark"><div class="container page-head__inner">
+  <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li aria-current="page">Agenda</li></ol></nav>
+  <h1 class="page-head__title">Agenda científica</h1><p class="page-head__lead">Conferencias, congresos, seminarios y encuentros de interés académico.</p>
 </div></section>
+<div class="container calendar-page">
+  <div class="calendar-list"><div class="research-toolbar"><div><p class="research-kicker">CALENDARIO</p><h2 class="research-title">Próximas actividades</h2></div></div>
+  {% regroup proximos by fecha_hora|date:'F Y' as meses %}
+  {% for mes in meses %}
+    <section class="calendar-month"><h3>{{ mes.grouper }}</h3><div class="calendar-month__events">
+    {% for e in mes.list %}<article class="calendar-entry"><time class="calendar-entry__date" datetime="{{ e.fecha_hora|date:'Y-m-d' }}"><strong>{{ e.fecha_hora|date:'d' }}</strong><span>{{ e.fecha_hora|date:'D'|upper }}</span></time><div class="calendar-entry__content"><p class="calendar-entry__time mono">{{ e.fecha_hora|date:'H:i' }} · hora de Colombia</p><h4><a href="{% url 'core:evento' e.slug %}">{{ e.titulo }}</a></h4>{% if e.lugar %}<p class="calendar-entry__place">{{ e.lugar }}</p>{% endif %}{% if e.descripcion %}<p class="calendar-entry__summary">{{ e.descripcion|striptags|truncatewords:23 }}</p>{% endif %}<a class="more-link" href="{% url 'core:evento' e.slug %}">Ver detalles ↗</a></div></article>{% endfor %}
+    </div></section>
+  {% empty %}<div class="empty"><h3 class="empty__title">No hay próximos eventos registrados</h3><p class="empty__text">El calendario se actualizará al registrar conferencias, congresos y seminarios desde Django Admin.</p></div>{% endfor %}
+  </div>
+  <aside class="calendar-archive"><div class="calendar-archive__box"><p class="research-kicker">HEMEROTECA</p><h2>Eventos anteriores</h2><ul>{% for e in anteriores %}<li><time class="mono" datetime="{{ e.fecha_hora|date:'Y-m-d' }}">{{ e.fecha_hora|date:'d M Y' }}</time><a href="{% url 'core:evento' e.slug %}">{{ e.titulo }}</a></li>{% empty %}<li class="empty-inline">No hay eventos anteriores registrados.</li>{% endfor %}</ul></div></aside>
+</div>
 {% endblock %}

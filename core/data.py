@@ -1,29 +1,9 @@
-# Las líneas son parte de la identidad visual, no de una clasificación del equipo.
-# Descripciones informativas generales: no atribuyen resultados específicos a LIDeRA.
+"""Catálogo visual de líneas. No implica asignar integrantes a una línea."""
 AREAS = [
-    {
-        'code': 'clima',
-        'name': 'Clima espacial',
-        'descripcion': 'Estudio de la actividad solar y sus efectos sobre el entorno espacial y terrestre.',
-    },
-    {
-        'code': 'muografia',
-        'name': 'Muografía',
-        'descripcion': 'Técnicas de exploración que aprovechan muones atmosféricos para estudiar la estructura interna de objetos y materiales.',
-    },
-    {
-        'code': 'humedad',
-        'name': 'Humedad del suelo',
-        'descripcion': 'Estudio de métodos físicos y mediciones relacionadas con el contenido de agua en el suelo.',
-    },
-    {
-        'code': 'instrumentacion',
-        'name': 'Instrumentación y tecnologías de detección',
-        'descripcion': 'Desarrollo y uso de instrumentos para registrar señales y fenómenos físicos.',
-    },
-    {
-        'code': 'simulacion',
-        'name': 'Entornos de simulación de alto rendimiento',
-        'descripcion': 'Uso de herramientas computacionales para modelar fenómenos físicos y analizar sus resultados.',
-    },
+    {'code': 'clima', 'name': 'Clima espacial', 'short': 'Clima espacial', 'descripcion': 'Estudio de la actividad solar, la radiación cósmica y sus efectos sobre el entorno terrestre y espacial.'},
+    {'code': 'muo', 'name': 'Muografía', 'short': 'Muografía', 'descripcion': 'Exploración de estructuras y materiales mediante el estudio de muones producidos en la atmósfera.'},
+    {'code': 'suelo', 'name': 'Humedad del suelo', 'short': 'Humedad del suelo', 'descripcion': 'Métodos de medición y análisis del contenido de agua en el suelo mediante técnicas físicas.'},
+    {'code': 'inst', 'name': 'Instrumentación y tecnologías de detección', 'short': 'Instrumentación', 'descripcion': 'Diseño, desarrollo y aplicación de instrumentos para registrar señales y fenómenos físicos.'},
+    {'code': 'sim', 'name': 'Entornos de simulación de alto rendimiento', 'short': 'Simulación HPC', 'descripcion': 'Modelación de fenómenos físicos y análisis de resultados mediante herramientas computacionales de alto rendimiento.'},
 ]
+LINEA_CHOICES = [(area['code'], area['name']) for area in AREAS]

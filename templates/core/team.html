@@ -1,27 +1,77 @@
 {% extends 'core/base.html' %}
 {% block main %}
-<section class="page-intro page-intro-compact">
-    <div class="container"><p class="breadcrumbs"><a href="{% url 'core:home' %}">Inicio</a><span aria-hidden="true">/</span> Equipo</p><p class="eyebrow eyebrow-light">Personas que integran LIDeRA</p><h1>Equipo del laboratorio</h1><p>Un directorio compartido, sin jerarquías visuales, ordenado alfabéticamente por apellido.</p></div>
+<section class="page-head page-head--compact on-dark">
+  <div class="container page-head__inner">
+    <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li aria-current="page">Equipo</li></ol></nav>
+    <h1 class="page-head__title">Equipo del laboratorio</h1>
+    <p class="page-head__lead">Personas que comparten la investigación, la colaboración y el desarrollo científico en LIDeRA. El directorio está ordenado alfabéticamente.</p>
+  </div>
 </section>
-<section class="section-space team-section"><div class="container">
-    <form class="team-search" action="{% url 'core:equipo' %}" method="get" role="search"><label for="search-team">Buscar integrantes</label><div class="search-row"><input id="search-team" type="search" name="q" value="{{ q }}" placeholder="Nombre o apellido"><button class="button button-outline" type="submit">Buscar</button>{% if q %}<a class="text-link" href="{% url 'core:equipo' %}">Limpiar</a>{% endif %}</div></form>
-    <div class="team-directory">
-        {% for m in miembros %}
-        <article class="member-card">
-            <div class="member-portrait">
-                {% if m.foto %}<img src="{{ m.foto.url }}" alt="Fotografía de {{ m.nombres }} {{ m.apellidos }}" loading="lazy">{% else %}<span class="member-initials" aria-hidden="true">{{ m.nombres|slice:':1' }}{{ m.apellidos|slice:':1' }}</span>{% endif %}
-            </div>
-            <div class="member-body"><h2>{{ m.nombres }} {{ m.apellidos }}</h2><p>Integrante de LIDeRA</p><div class="member-actions"><button type="button" class="text-link" data-open-dialog="perfil-{{ m.pk }}">Ver perfil <span aria-hidden="true">↗</span></button>{% if m.google_scholar %}<a class="text-link subdued" href="{{ m.google_scholar }}" target="_blank" rel="noopener noreferrer">Google Scholar ↗</a>{% endif %}</div></div>
-        </article>
-        <dialog class="member-dialog" id="perfil-{{ m.pk }}" aria-labelledby="perfil-titulo-{{ m.pk }}">
-            <div class="dialog-inner"><button class="dialog-close" type="button" data-close-dialog aria-label="Cerrar perfil">×</button><p class="eyebrow">Perfil académico</p><h2 id="perfil-titulo-{{ m.pk }}">{{ m.nombres }} {{ m.apellidos }}</h2><div class="dialog-divider"></div>
-                <h3>Biografía</h3><p class="reading-text">{{ m.biografia|default:'Biografía pendiente de actualización.'|linebreaksbr }}</p>
-                <h3>Especialización</h3><p>{{ m.especializacion|default:'Información pendiente de actualización.' }}</p>
-                <h3>Publicaciones asociadas</h3><ul class="modal-publications">{% for p in m.publicaciones.all|slice:':3' %}<li>{{ p.titulo }} <span class="mono">{{ p.anio }}</span></li>{% empty %}<li>Sin publicaciones asociadas por ahora.</li>{% endfor %}</ul>
-                <div class="dialog-links"><a class="button button-primary" href="{% url 'core:perfil' m.slug %}">Abrir perfil completo</a>{% if m.google_scholar %}<a class="button button-outline" href="{{ m.google_scholar }}" target="_blank" rel="noopener noreferrer">Google Scholar ↗</a>{% endif %}{% if m.orcid %}<a class="text-link" href="{{ m.orcid }}" target="_blank" rel="noopener noreferrer">ORCID ↗</a>{% endif %}</div>
-            </div>
-        </dialog>
-        {% empty %}<div class="empty-state"><h2>No hay integrantes para mostrar</h2><p>{% if q %}Prueba con otro nombre o apellido.{% else %}El directorio aparecerá aquí cuando se agreguen investigadores desde Django Admin.{% endif %}</p></div>{% endfor %}
+<div class="container team-layout" id="team">
+  <div class="team-tools">
+    <form action="{% url 'core:equipo' %}" method="get" class="team-search" role="search">
+      <label for="team-query" class="sr-only">Buscar integrantes</label>
+      <input id="team-query" name="q" class="select" type="search" value="{{ q }}" placeholder="Buscar por nombre o apellido">
+      <button class="btn btn--apply" type="submit">Buscar</button>
+    </form>
+    <p class="team-tools__count"><strong>{{ total }}</strong> integrante{{ total|pluralize }} · Orden alfabético</p>
+  </div>
+  <section class="team-directory" aria-label="Directorio académico">
+    <div class="team-directory__head"><h2>Directorio académico</h2><p>Nombres ordenados por apellido · Todos los integrantes comparten el mismo espacio.</p></div>
+    <ul class="people">
+    {% for m in miembros %}
+      <li class="member-item">
+        <button class="person" type="button" data-profile-open="perfil-{{ m.pk }}" aria-label="Ver perfil de {{ m.nombres }} {{ m.apellidos }}">
+          <span class="avatar" aria-hidden="true">
+            {% if m.foto %}<img src="{{ m.foto.url }}" alt="" loading="lazy">{% else %}<span>{{ m.nombres|slice:':1' }}{{ m.apellidos|slice:':1' }}</span>{% endif %}
+          </span>
+          <span class="person__body">
+            <strong class="person__name">{{ m.nombres }} {{ m.apellidos }}</strong>
+            <span class="person__focus">Investigación y colaboración científica</span>
+            <span class="person__more">Ver perfil académico ↗</span>
+          </span>
+        </button>
+        {% if m.google_scholar %}<a class="member-scholar" href="{{ m.google_scholar }}" target="_blank" rel="noopener noreferrer">Google Scholar ↗</a>{% endif %}
+      </li>
+    {% empty %}
+    <li class="empty"><h2 class="empty__title">No encontramos integrantes</h2><p class="empty__text">Prueba con otro nombre o revisa los registros del equipo.</p><a href="{% url 'core:equipo' %}" class="btn btn--outline">Ver equipo</a></li>
+    {% endfor %}
+    </ul>
+  </section>
+</div>
+
+{% for grupo in grupos %}{% for m in grupo.miembros %}
+<dialog class="profile" id="perfil-{{ m.pk }}" aria-labelledby="perfil-titulo-{{ m.pk }}">
+  <div class="profile__head">
+    <div class="avatar avatar--lg" aria-hidden="true">{% if m.foto %}<img src="{{ m.foto.url }}" alt="">{% else %}<span>{{ m.nombres|slice:':1' }}{{ m.apellidos|slice:':1' }}</span>{% endif %}</div>
+    <div><h2 id="perfil-titulo-{{ m.pk }}" class="profile__name">{{ m.nombres }} {{ m.apellidos }}</h2><p class="profile__aff">Laboratorio de Investigación de Radiación y Astropartículas</p></div>
+    <button type="button" class="profile__close" data-profile-close aria-label="Cerrar perfil">✕</button>
+  </div>
+  <div class="profile__body">
+    <div>
+      <h3 class="profile__h">Sobre su trayectoria</h3>
+      <p class="profile__bio">{{ m.biografia|default:'Biografía pendiente de actualización.'|linebreaksbr }}</p>
+      <h3 class="profile__h">Publicaciones asociadas</h3>
+      <ul class="profile__pubs">
+        {% for p in m.publicaciones.all|slice:':4' %}
+        <li><span class="y">{{ p.anio }}</span><span class="t">{{ p.titulo }}</span></li>
+        {% empty %}<li><span class="t">Aún no hay publicaciones asociadas en el sitio.</span></li>{% endfor %}
+      </ul>
     </div>
-</div></section>
+    <aside class="profile__side">
+      <div><h3 class="profile__h">Especialización / líneas</h3><p class="profile__bio">{{ m.especializacion|default:'Información pendiente de actualización.' }}</p></div>
+      <div><h3 class="profile__h">Perfiles y contacto</h3><ul class="contact">
+        {% if m.google_scholar %}<li><a href="{{ m.google_scholar }}" target="_blank" rel="noopener noreferrer">Google Scholar ↗</a></li>{% endif %}
+        {% if m.orcid %}<li><a href="{{ m.orcid }}" target="_blank" rel="noopener noreferrer">ORCID ↗</a></li>{% endif %}
+        {% if m.correo %}<li><a href="mailto:{{ m.correo }}">{{ m.correo }}</a></li>{% endif %}
+      </ul></div>
+      <p class="profile__stat"><strong>{{ m.publicaciones.count }}</strong> publicaci{{ m.publicaciones.count|pluralize:'ón,ones' }} asociada{{ m.publicaciones.count|pluralize }}</p>
+    </aside>
+  </div>
+  <div class="profile__foot">
+    <a href="{% url 'core:perfil' m.slug %}" class="btn btn--outline btn--sm">Abrir perfil completo ↗</a>
+    <button type="button" class="btn btn--outline btn--sm" data-profile-close>Cerrar</button>
+  </div>
+</dialog>
+{% endfor %}{% endfor %}
 {% endblock %}
