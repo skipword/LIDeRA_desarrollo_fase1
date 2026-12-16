@@ -73,6 +73,41 @@ class SitioTests(TestCase):
             with self.subTest(nombre=nombre):
                 self.assertEqual(self.client.get(reverse('core:' + nombre, args=[slug])).status_code, 200)
 
+    def test_agenda_filtros_y_detalle(self):
+        url = reverse('core:agenda')
+        self.assertContains(self.client.get(url), 'Evento de prueba')
+        self.evento.tipo = 'congreso'
+        self.evento.modalidad = 'hibrida'
+        self.evento.linea = 'clima'
+        self.evento.save()
+        self.assertContains(self.client.get(url, {'tipo': 'congreso', 'linea': 'clima'}), 'Evento de prueba')
+        self.assertNotContains(self.client.get(url, {'tipo': 'escuela'}), 'Evento de prueba')
+        detalle = self.client.get(reverse('core:evento', args=[self.evento.slug]))
+        self.assertContains(detalle, 'Híbrida')
+        self.assertContains(detalle, 'Google Calendar')
+
+    def test_exportacion_ics(self):
+        respuesta = self.client.get(reverse('core:evento_ics', args=[self.evento.slug]))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn('text/calendar', respuesta['Content-Type'])
+        self.assertIn('BEGIN:VEVENT', respuesta.content.decode('utf-8'))
+        self.assertIn('SUMMARY:Evento de prueba', respuesta.content.decode('utf-8'))
+
+    def test_evento_varios_dias_y_participantes(self):
+        self.evento.fecha_fin = self.evento.fecha_hora + timedelta(days=3)
+        self.evento.participantes.add(self.miembro)
+        self.evento.save()
+        listado = self.client.get(reverse('core:agenda'))
+        self.assertContains(listado, 'Juan Pérez')
+        self.assertContains(listado, 'Google Calendar')
+        self.assertTrue(self.evento.fin_calendario > self.evento.fecha_hora)
+
+    def test_publicaciones_doi_sin_copiar_cita(self):
+        respuesta = self.client.get(reverse('core:publicaciones'))
+        self.assertContains(respuesta, 'https://doi.org/10.1000/prueba')
+        self.assertContains(respuesta, 'Clima espacial')
+        self.assertNotContains(respuesta, 'Copiar cita')
+
     def test_doi_url(self):
         self.assertEqual(self.publicacion.doi_url, 'https://doi.org/10.1000/prueba')
         self.publicacion.doi = 'https://doi.org/10.1000/prueba'

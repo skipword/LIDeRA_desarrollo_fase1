@@ -1,8 +1,8 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static asset_tags %}
 
 {% block extra_head %}
-    <link rel="stylesheet" href="{% static 'lidera/proyectos.css' %}?v=1">
+    <link rel="stylesheet" href="{% asset_v 'lidera/proyectos.css' %}">
 {% endblock %}
 
 {% block main %}

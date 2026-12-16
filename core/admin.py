@@ -34,6 +34,8 @@ class NoticiaAdmin(admin.ModelAdmin):
 
 @admin.register(Evento)
 class EventoAdmin(admin.ModelAdmin):
-    list_display = ('titulo', 'fecha_hora', 'lugar')
+    list_display = ('titulo', 'fecha_hora', 'fecha_fin', 'tipo', 'modalidad', 'linea')
+    list_filter = ('tipo', 'modalidad', 'linea')
+    filter_horizontal = ('participantes',)
     search_fields = ('titulo',)
     prepopulated_fields = {'slug': ('titulo',)}

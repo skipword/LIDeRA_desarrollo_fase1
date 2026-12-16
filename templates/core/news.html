@@ -1,7 +1,7 @@
 {% extends 'core/base.html' %}
-{% load static %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'lidera/noticias.css' %}?v=4">{% endblock %}
-{% load static %}
+{% load static asset_tags %}
+{% block extra_head %}<link rel="stylesheet" href="{% asset_v 'lidera/noticias.css' %}">{% endblock %}
+{% load static asset_tags %}
 {% block main %}
 <section class="page-head page-head--compact on-dark" aria-labelledby="news-title">
   <div class="container page-head__inner">

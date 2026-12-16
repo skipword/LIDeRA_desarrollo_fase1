@@ -13,5 +13,6 @@ urlpatterns = [
     path('noticias/', views.news, name='noticias'),
     path('noticias/<slug:slug>/', views.news_detail, name='noticia'),
     path('agenda/', views.agenda, name='agenda'),
+    path('agenda/<slug:slug>/calendario.ics', views.event_ics, name='evento_ics'),
     path('agenda/<slug:slug>/', views.event_detail, name='evento'),
 ]

@@ -1,7 +1,9 @@
+from datetime import date, timezone as datetime_timezone
 from itertools import groupby
 
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
@@ -18,7 +20,9 @@ def home(request):
         'inicio', 'Inicio',
         ultimas_publicaciones=Publicacion.objects.all()[:3],
         ultimas_noticias=Noticia.objects.all()[:3],
-        proximos_eventos=Evento.objects.filter(fecha_hora__gte=timezone.now())[:3],
+        proximos_eventos=Evento.objects.filter(
+            Q(fecha_hora__gte=timezone.now()) | Q(fecha_fin__gte=timezone.now())
+        ).order_by('fecha_hora')[:3],
         total_publicaciones=Publicacion.objects.count(),
         total_investigadores=Investigador.objects.count(),
         total_proyectos=Proyecto.objects.count(),
@@ -116,27 +120,143 @@ def project_detail(request, slug):
 
 
 def news(request):
-    noticias = list(Noticia.objects.all())
+    noticias = list(Noticia.objects.order_by('-fecha', '-id'))
     return render(request, 'core/news.html', context(
-        'noticias', 'Noticias', destacada=noticias[0] if noticias else None,
+        'noticias', 'Noticias',
+        destacada=noticias[0] if noticias else None,
         noticias=noticias[1:],
+        total=len(noticias),
     ))
 
 
 def news_detail(request, slug):
     noticia = get_object_or_404(Noticia, slug=slug)
-    return render(request, 'core/news_detail.html', context('noticias', noticia.titulo, noticia=noticia))
+    relacionadas = Noticia.objects.exclude(pk=noticia.pk).order_by('-fecha', '-id')[:3]
+    return render(request, 'core/news_detail.html', context(
+        'noticias', noticia.titulo, noticia=noticia, relacionadas=relacionadas,
+    ))
+
+
+def _eventos_activos(ahora):
+    # Incluye eventos de varios días que ya comenzaron pero todavía no terminan.
+    return Evento.objects.filter(
+        Q(fecha_hora__gte=ahora) | Q(fecha_fin__gte=ahora)
+    )
+
+
+def _agrupar_eventos(eventos):
+    """Meses listos para la plantilla, en el orden de la consulta."""
+    def mes_de(evento):
+        local = timezone.localtime(evento.fecha_hora)
+        return local.year, local.month
+
+    return [
+        {'mes': date(ano, mes, 1), 'eventos': list(grupo)}
+        for (ano, mes), grupo in groupby(eventos, key=mes_de)
+    ]
 
 
 def agenda(request):
     ahora = timezone.now()
+    estado = request.GET.get('estado', 'proximos')
+    if estado not in ('proximos', 'pasados'):
+        estado = 'proximos'
+    tipo = request.GET.get('tipo', '').strip()
+    linea = request.GET.get('linea', '').strip()
+    tipos_validos = dict(Evento.TIPOS)
+    lineas_validas = dict(LINEA_CHOICES)
+    if tipo not in tipos_validos:
+        tipo = ''
+    if linea not in lineas_validas:
+        linea = ''
+
+    base = Evento.objects.prefetch_related('participantes')
+    if tipo:
+        base = base.filter(tipo=tipo)
+    if linea:
+        base = base.filter(linea=linea)
+
+    vigentes = base.filter(
+        Q(fecha_hora__gte=ahora) | Q(fecha_fin__gte=ahora)
+    ).order_by('fecha_hora', 'pk')
+    pasados = base.filter(fecha_hora__lt=ahora).exclude(
+        fecha_fin__gte=ahora
+    ).order_by('-fecha_hora', '-pk')
+
+    if estado == 'pasados':
+        eventos = list(pasados)
+        destacado = None
+    else:
+        eventos = list(vigentes)
+        destacado = eventos[0] if eventos else None
+        eventos = eventos[1:]  # No duplicar el próximo evento destacado.
+
     return render(request, 'core/agenda.html', context(
         'agenda', 'Agenda',
-        proximos=Evento.objects.filter(fecha_hora__gte=ahora),
-        anteriores=Evento.objects.filter(fecha_hora__lt=ahora).order_by('-fecha_hora')[:12],
+        estado=estado, tipo=tipo, linea=linea,
+        tipos=Evento.TIPOS, lineas=LINEA_CHOICES,
+        grupos=_agrupar_eventos(eventos), destacado=destacado,
+        total_vigentes=vigentes.count(), total_pasados=pasados.count(),
+        total_filtrados=vigentes.count() if estado == 'proximos' else pasados.count(),
     ))
 
 
 def event_detail(request, slug):
+    evento = get_object_or_404(Evento.objects.prefetch_related('participantes'), slug=slug)
+    return render(request, 'core/event_detail.html', context(
+        'agenda', evento.titulo, evento=evento,
+    ))
+
+
+def _ical_utc(fecha):
+    if timezone.is_naive(fecha):
+        fecha = timezone.make_aware(fecha, timezone.get_current_timezone())
+    return fecha.astimezone(datetime_timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+
+
+def _ical_escape(valor):
+    return str(valor).replace('\\', '\\\\').replace('\n', '\\n').replace(',', '\\,').replace(';', '\\;')
+
+
+def _ical_fold(texto):
+    """Pliega líneas a 75 octetos, compatible con el formato RFC 5545."""
+    lineas = []
+    for linea in texto.split('\n'):
+        fragmento = ''
+        limite = 75
+        for letra in linea:
+            if len((fragmento + letra).encode('utf-8')) > limite:
+                lineas.append(fragmento)
+                fragmento = ' ' + letra
+                limite = 75
+            else:
+                fragmento += letra
+        lineas.append(fragmento)
+    return '\r\n'.join(lineas) + '\r\n'
+
+
+def event_ics(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
-    return render(request, 'core/event_detail.html', context('agenda', evento.titulo, evento=evento))
+    campos = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//LIDeRA//Agenda Cientifica//ES',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VEVENT',
+        f'UID:lidera-evento-{evento.pk}@lidera',
+        f'DTSTAMP:{_ical_utc(timezone.now())}',
+        f'DTSTART:{_ical_utc(evento.fecha_hora)}',
+        f'DTEND:{_ical_utc(evento.fin_calendario)}',
+        f'SUMMARY:{_ical_escape(evento.titulo)}',
+        f'DESCRIPTION:{_ical_escape(evento.descripcion)}',
+        f'LOCATION:{_ical_escape(evento.lugar)}',
+    ]
+    if evento.enlace:
+        campos.append(f'URL:{evento.enlace}')
+    campos.extend(['END:VEVENT', 'END:VCALENDAR'])
+    respuesta = HttpResponse(
+        _ical_fold('\n'.join(campos)), content_type='text/calendar; charset=utf-8'
+    )
+    respuesta['Content-Disposition'] = f'attachment; filename="lidera-{evento.slug}.ics"'
+    return respuesta

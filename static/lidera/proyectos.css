@@ -350,6 +350,7 @@
 .px-detail-heading { margin-top: clamp(1.6rem, 3vw, 2.7rem); max-width: 64rem; }
 .px-detail-heading h1 { margin: .55rem 0 1.2rem; font-size: clamp(2.6rem, 5.1vw, 5.1rem); overflow-wrap: anywhere; }
 .px-detail-layout {
+  min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(18rem, .65fr);
   gap: clamp(2.5rem, 6.5vw, 8rem);
@@ -376,9 +377,9 @@
 .px-detail-source p { margin-top: .4rem; color: #54657c; font-size: .91rem; }
 .px-detail-source a { font-weight: 600; font-size: .88rem; text-decoration: none; white-space: nowrap; }
 .px-detail-source a:hover { text-decoration: underline; }
-.px-detail-aside { min-width: 0; background: #fff; border: 1px solid #d9e2eb; }
-.px-detail-aside__image { width: 100%; aspect-ratio: 1.25; overflow: hidden; background: #e8edf3; }
-.px-detail-aside__image img { width: 100%; height: 100%; object-fit: cover; }
+.px-detail-aside { min-width: 0; width: 100%; max-width: 100%; background: #fff; border: 1px solid #d9e2eb; }
+.px-detail-aside__image { display: block; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; margin: 0; aspect-ratio: 1.25; overflow: hidden; background: #e8edf3; }
+.px-detail-aside__image img { display: block; width: 100%; max-width: 100%; height: 100%; object-fit: cover; }
 .px-visual--detail { aspect-ratio: 1.25; min-height: 16rem; }
 .px-detail-aside__facts { padding: clamp(1.4rem, 2.8vw, 2.1rem); }
 .px-detail-aside__facts h2 { padding-bottom: 1rem; border-bottom: 1px solid #dee5ec; font: 400 1.65rem/1.2 var(--font-serif); }
@@ -430,10 +431,3 @@
   .px-filter, .px-entry__media img, .px-entry__media-arrow { transition: none; }
 }
 
-/* Evita que el aviso compartido sin contenido aparezca como un cuadro oscuro.
-   El aviso vuelve a ser visible cuando script.js establece data-show="true". */
-.section-proyectos .toast[data-show="false"] {
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-}

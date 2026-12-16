@@ -89,33 +89,26 @@ for (const dialog of document.querySelectorAll('dialog.profile')) {
   });
 }
 
-// Copia de citas bibliográficas desde datos reales, sin dependencias externas
-const toast = document.getElementById('toast');
-let toastTimeout;
-function notify(message) {
-  if (!toast) return;
-  toast.textContent = message;
-  toast.dataset.show = 'true';
-  window.clearTimeout(toastTimeout);
-  toastTimeout = window.setTimeout(() => toast.dataset.show = 'false', 2600);
-}
-for (const trigger of document.querySelectorAll('[data-copy-citation]')) {
-  trigger.addEventListener('click', async () => {
-    const citation = trigger.dataset.citation;
-    try {
-      await navigator.clipboard.writeText(citation);
-      notify('Cita copiada al portapapeles');
-    } catch {
-      // Alternativa para contextos sin acceso a Clipboard API
-      const temp = document.createElement('textarea');
-      temp.value = citation;
-      temp.style.position = 'fixed';
-      temp.style.opacity = '0';
-      document.body.append(temp);
-      temp.select();
-      const copied = document.execCommand('copy');
-      temp.remove();
-      notify(copied ? 'Cita copiada al portapapeles' : 'No se pudo copiar la cita');
+// Cuenta regresiva accesible de la agenda, actualizada cada minuto.
+for (const indicator of document.querySelectorAll('[data-event-countdown]')) {
+  const start = Date.parse(indicator.dataset.start || '');
+  const end = Date.parse(indicator.dataset.end || '');
+  const label = indicator.parentElement.querySelector('[data-countdown-label]');
+  if (!Number.isFinite(start) || !Number.isFinite(end) || !label) continue;
+  const refresh = () => {
+    const now = Date.now();
+    if (now >= end) {
+      indicator.textContent = '0';
+      label.textContent = 'Evento finalizado';
+    } else if (now >= start) {
+      indicator.textContent = '0';
+      label.textContent = 'Evento en curso';
+    } else {
+      const days = Math.ceil((start - now) / 86400000);
+      indicator.textContent = String(days).padStart(2, '0');
+      label.textContent = days === 1 ? 'día para comenzar' : 'días para comenzar';
     }
-  });
+  };
+  refresh();
+  window.setInterval(refresh, 60000);
 }

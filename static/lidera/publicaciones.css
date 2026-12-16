@@ -153,13 +153,35 @@ mark { background: color-mix(in srgb, var(--l-clima) 35%, transparent); color: i
 .empty__text { margin-top: var(--s-2); color: var(--muted); font-size: var(--fs-sm); }
 .empty .btn { margin-top: var(--s-4); }
 
+/* Aviso temporal: oculto de forma real mientras no tenga contenido. */
 .toast {
-  position: fixed; left: 50%; bottom: var(--s-5); transform: translate(-50%, 150%);
-  padding: var(--s-3) var(--s-4); border-radius: var(--r-sm);
-  background: var(--night); color: var(--night-text); font-size: var(--fs-sm);
-  box-shadow: 0 6px 24px rgba(11, 16, 38, .25); transition: transform .2s; z-index: 80;
+  position: fixed;
+  left: 50%;
+  bottom: var(--s-5);
+  z-index: 80;
+  max-width: min(calc(100vw - 2rem), 34rem);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-sm);
+  background: var(--night);
+  color: var(--night-text);
+  font-size: var(--fs-sm);
+  box-shadow: 0 6px 24px rgba(11, 16, 38, .25);
+  transform: translate(-50%, 1rem);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
 }
-.toast[data-show="true"] { transform: translate(-50%, 0); }
+.toast[data-show="true"]:not(:empty) {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: none; }
+}
 
 /* Móvil */
 @media (max-width: 960px) {
@@ -181,4 +203,35 @@ mark { background: color-mix(in srgb, var(--l-clima) 35%, transparent); color: i
   .entry__type { display: flex; gap: var(--s-3); }
   .entry__oa { margin-top: 0; }
   .entry__actions { margin-left: 0; width: 100%; }
+}
+
+/* V3.03 — identidad de las líneas y DOI como acción principal */
+.entry__topic {
+  --c: var(--accent-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .3rem .7rem;
+  max-width: 100%;
+  border-radius: 4px;
+  font-size: .76rem;
+  line-height: 1.3;
+  font-weight: 600;
+  border: 1px solid color-mix(in srgb, var(--c) 32%, transparent);
+  background: color-mix(in srgb, var(--c) 9%, white);
+  color: var(--ink);
+}
+.entry__actions { align-items: center; }
+.act--doi {
+  font-weight: 600;
+  padding: .24rem .4rem;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent-ink) 7%, white);
+  border: 1px solid color-mix(in srgb, var(--accent-ink) 25%, white);
+}
+.entry__title { font-size: clamp(1.18rem, 1.3vw, 1.4rem); }
+.entry:hover .entry__title a { color: var(--accent-ink); }
+@media (max-width: 600px) {
+  .entry__foot { align-items: flex-start; }
+  .entry__actions { margin-left: 0; }
 }

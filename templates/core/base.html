@@ -1,4 +1,4 @@
-{% load static %}
+{% load static asset_tags %}
 <!doctype html>
 <html lang="es">
 <head>
@@ -6,22 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b1026">
     <title>{{ title|default:'Inicio' }} · LIDeRA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'lidera/style.css' %}?v=4">
-    <link rel="stylesheet" href="{% static 'lidera/publicaciones.css' %}?v=4">
-    <link rel="stylesheet" href="{% static 'lidera/equipo.css' %}?v=4">
-    <link rel="stylesheet" href="{% static 'lidera/sections.css' %}?v=4">
+    <link rel="stylesheet" href="{% asset_v 'lidera/fonts.css' %}">
+    <link rel="stylesheet" href="{% asset_v 'lidera/style.css' %}">
+    <link rel="stylesheet" href="{% asset_v 'lidera/publicaciones.css' %}">
+    <link rel="stylesheet" href="{% asset_v 'lidera/equipo.css' %}">
+    <link rel="stylesheet" href="{% asset_v 'lidera/sections.css' %}">
     {% block extra_head %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'lidera/footer.css' %}?v=1">
+    <link rel="stylesheet" href="{% asset_v 'lidera/footer.css' %}">
 </head>
 <body class="section-{{ section|default:'inicio' }}">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="site-header on-dark">
         <div class="container site-header__inner">
             <a class="brand" href="{% url 'core:home' %}" aria-label="LIDeRA, ir al inicio">
-                <img class="brand__mark" src="{% static 'lidera/assets/logo-lidera.png' %}" alt="" width="42" height="42">
+                <img class="brand__mark" src="{% asset_v 'lidera/assets/logo-lidera.png' %}" alt="" width="42" height="42" decoding="async">
                 <span class="brand__text">
                     <strong class="brand__name">LIDeRA</strong>
                     <small class="brand__sub">Laboratorio de Investigación de Radiación y Astropartículas</small>
@@ -72,6 +70,6 @@
         </div>
     </footer>
     <div class="toast" id="toast" role="status" aria-live="polite" data-show="false"></div>
-    <script src="{% static 'lidera/script.js' %}?v=4" defer></script>
+    <script src="{% asset_v 'lidera/script.js' %}" defer></script>
 </body>
 </html>

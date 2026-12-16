@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
-{% load static %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'lidera/agenda.css' %}?v=4">{% endblock %}
+{% load static asset_tags %}
+{% block extra_head %}<link rel="stylesheet" href="{% asset_v 'lidera/agenda.css' %}">{% endblock %}
 {% block main %}
 <section class="page-head page-head--compact on-dark" aria-labelledby="agenda-detail-title">
   <div class="container page-head__inner">

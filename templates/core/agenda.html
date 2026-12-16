@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
-{% load static %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'lidera/agenda.css' %}?v=4">{% endblock %}
+{% load static asset_tags %}
+{% block extra_head %}<link rel="stylesheet" href="{% asset_v 'lidera/agenda.css' %}">{% endblock %}
 {% block main %}
 <section class="page-head page-head--compact on-dark" aria-labelledby="agenda-title">
   <div class="container page-head__inner">
@@ -49,6 +49,16 @@
       </p>
       {% if destacado.lugar %}<p class="schedule-next__place">{{ destacado.lugar }}</p>{% endif %}
       {% if destacado.descripcion %}<p class="schedule-next__description">{{ destacado.descripcion|striptags|truncatewords:35 }}</p>{% endif %}
+      {% with personas=destacado.participantes.all %}
+        {% if personas %}
+        <p class="schedule-event__people">
+          <span>Participan:</span>
+          {% for persona in personas %}
+          <a href="{% url 'core:perfil' persona.slug %}">{{ persona.nombres }} {{ persona.apellidos }}</a>{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+        </p>
+        {% endif %}
+      {% endwith %}
       <div class="schedule-actions">
         <a class="schedule-button" href="{% url 'core:evento' destacado.slug %}">Ver evento ↗</a>
         <a class="schedule-button schedule-button--line" href="{% url 'core:evento_ics' destacado.slug %}">Descargar .ics ↓</a>
