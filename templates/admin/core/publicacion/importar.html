@@ -1,0 +1,84 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Inicio</a> &rsaquo;
+  <a href="{% url 'admin:app_list' app_label='core' %}">Core</a> &rsaquo;
+  <a href="{% url 'admin:core_publicacion_changelist' %}">Publicaciones</a> &rsaquo; Importar
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>Importa referencias de Google Scholar, revistas científicas, Zotero o arXiv. Los registros se revisan antes de guardarse.</p>
+  {% if preview is None %}
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="paso" value="previsualizar">
+      {{ form.non_field_errors }}
+      <fieldset class="module aligned">
+        <h2>Origen de las publicaciones</h2>
+        <div class="form-row">
+          {{ form.archivo_bib.errors }}
+          <label for="{{ form.archivo_bib.id_for_label }}">{{ form.archivo_bib.label }}</label>
+          {{ form.archivo_bib }}
+          <div class="help">{{ form.archivo_bib.help_text }}</div>
+        </div>
+        <div class="form-row">
+          {{ form.doi.errors }}
+          <label for="{{ form.doi.id_for_label }}">{{ form.doi.label }}</label>
+          {{ form.doi }}
+          <div class="help">{{ form.doi.help_text }}</div>
+        </div>
+      </fieldset>
+      <fieldset class="module aligned">
+        <h2>Clasificación opcional</h2>
+        <div class="form-row">
+          {{ form.lineas.errors }}
+          <label>{{ form.lineas.label }}</label>
+          {{ form.lineas }}
+          <div class="help">{{ form.lineas.help_text }}</div>
+        </div>
+      </fieldset>
+      <div class="submit-row">
+        <input type="submit" value="Revisar referencias" class="default">
+        <a href="{% url 'admin:core_publicacion_changelist' %}" class="closelink">Cancelar</a>
+      </div>
+    </form>
+  {% else %}
+    <h2>Vista previa</h2>
+    <p><strong>{{ nuevas }} nuevas</strong>, {{ duplicadas }} duplicadas, {{ revisar }} para revisión manual.</p>
+    <p>Las duplicadas o que requieran revisión <strong>no se guardarán</strong>. Las líneas elegidas se aplicarán a todas las publicaciones nuevas; podrás modificarlas después.</p>
+    <div style="max-width:100%;overflow-x:auto;">
+      <table style="width:100%;">
+        <thead><tr><th>Estado</th><th>Título</th><th>Autores</th><th>Año</th><th>DOI</th><th>Observación</th></tr></thead>
+        <tbody>
+        {% for item in preview %}
+          <tr>
+            <td><strong>{{ item.estado|capfirst }}</strong></td>
+            <td>{{ item.titulo|default:'—' }}</td>
+            <td>{{ item.autores|default:'—' }}</td>
+            <td>{{ item.anio|default:'—' }}</td>
+            <td>{{ item.doi|default:'—' }}</td>
+            <td>{{ item.motivo|default:'—' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if nuevas %}
+      <form method="post" style="margin-top:1.5rem;">
+        {% csrf_token %}
+        <input type="hidden" name="paso" value="confirmar">
+        <input type="hidden" name="token" value="{{ token }}">
+        <div class="submit-row">
+          <input type="submit" value="Confirmar e importar {{ nuevas }} publicaciones" class="default">
+          <a href="{% url 'admin:core_publicacion_importar' %}" class="closelink">Volver</a>
+        </div>
+      </form>
+    {% else %}
+      <p>No hay publicaciones nuevas para registrar.</p>
+      <p><a href="{% url 'admin:core_publicacion_importar' %}">Seleccionar otro archivo o DOI</a></p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

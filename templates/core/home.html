@@ -11,15 +11,21 @@
     <div class="hero__grid">
       <div class="hero__copy">
         <p class="hero__eyebrow">Laboratorio de Investigación de Radiación y Astropartículas</p>
-        <h1 class="hero__title" id="hero-title">Exploramos <em>lo invisible.</em></h1>
+        <h1 class="hero__title hero__title--scientific" id="hero-title">Astrofísica, radiación e instrumentación de <em>partículas</em>.</h1>
         <p class="hero__lead">
-          Un espacio académico para investigar la radiación y las astropartículas,
-          desde la instrumentación hasta las aplicaciones y la simulación.
+          Detectores de rayos cósmicos, aplicaciones de muografía, clima espacial,
+          medición de humedad del suelo y HPC.
         </p>
         <div class="hero__actions">
           <a class="btn btn--primary" href="#lineas">Explorar las líneas ↗</a>
           <a class="btn btn--ghost" href="{% url 'core:publicaciones' %}">Ver publicaciones</a>
         </div>
+
+        <dl class="stats hero__stats" aria-label="Datos del laboratorio">
+          <div><dt>Publicaciones</dt><dd>{{ total_publicaciones }}</dd></div>
+          <div><dt>Integrantes</dt><dd>{{ total_investigadores }}</dd></div>
+          <div><dt>Proyectos</dt><dd>{{ total_proyectos }}</dd></div>
+        </dl>
       </div>
 
       <div class="orbit-wrap" id="lineas" data-orbit>
@@ -81,11 +87,6 @@
       </div>
     </div>
 
-    <dl class="stats">
-      <div><dt>publicaciones registradas</dt><dd>{{ total_publicaciones }}</dd></div>
-      <div><dt>integrantes del laboratorio</dt><dd>{{ total_investigadores }}</dd></div>
-      <div><dt>proyectos registrados</dt><dd>{{ total_proyectos }}</dd></div>
-    </dl>
   </div>
 </section>
 
