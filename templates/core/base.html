@@ -9,11 +9,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'lidera/style.css' %}?v=3">
-    <link rel="stylesheet" href="{% static 'lidera/publicaciones.css' %}?v=3">
-    <link rel="stylesheet" href="{% static 'lidera/equipo.css' %}?v=3">
-    <link rel="stylesheet" href="{% static 'lidera/sections.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'lidera/style.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'lidera/publicaciones.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'lidera/equipo.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'lidera/sections.css' %}?v=4">
     {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'lidera/footer.css' %}?v=1">
 </head>
 <body class="section-{{ section|default:'inicio' }}">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -42,13 +43,35 @@
         </div>
     </header>
     <main id="contenido">{% block main %}{% endblock %}</main>
-    <footer class="site-footer on-dark">
+    <footer class="site-footer on-dark" aria-label="Pie de página de LIDeRA">
+        <div class="container footer__main">
+            <div class="footer__identity">
+                <p class="footer__lab-name">LIDeRA</p>
+                <p>Laboratorio de Investigación de Radiación y Astropartículas</p>
+                <p class="footer__statement">Investigación, producción académica y divulgación científica.</p>
+            </div>
+            <nav class="footer__navigation" aria-label="Explorar el sitio">
+                <h2>Explorar</h2>
+                <ul>
+                    <li><a href="{% url 'core:publicaciones' %}">Publicaciones</a></li>
+                    <li><a href="{% url 'core:equipo' %}">Equipo</a></li>
+                    <li><a href="{% url 'core:proyectos' %}">Proyectos</a></li>
+                </ul>
+            </nav>
+            <nav class="footer__navigation" aria-label="Actividad del laboratorio">
+                <h2>Actualidad</h2>
+                <ul>
+                    <li><a href="{% url 'core:noticias' %}">Noticias</a></li>
+                    <li><a href="{% url 'core:agenda' %}">Agenda científica</a></li>
+                </ul>
+            </nav>
+        </div>
         <div class="container footer__bottom">
-            <span>© {% now 'Y' %} LIDeRA · Laboratorio de Investigación de Radiación y Astropartículas</span>
-            <a href="{% url 'core:home' %}">Inicio</a>
+            <span>© {% now 'Y' %} LIDeRA · Contenido académico del laboratorio</span>
+            <span>Bucaramanga, Colombia</span>
         </div>
     </footer>
     <div class="toast" id="toast" role="status" aria-live="polite" data-show="false"></div>
-    <script src="{% static 'lidera/script.js' %}?v=3" defer></script>
+    <script src="{% static 'lidera/script.js' %}?v=4" defer></script>
 </body>
 </html>

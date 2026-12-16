@@ -79,11 +79,10 @@
             <p class="entry__authors">{{ pub.autores }}</p>
             {% if pub.fuente %}<p class="entry__venue">{{ pub.fuente }}</p>{% endif %}
             <div class="entry__foot">
-              {% if pub.linea %}<span class="tag" data-line="{{ pub.linea }}">{{ pub.get_linea_display }}</span>{% endif %}
+              {% if pub.linea %}<span class="tag entry__topic" data-line="{{ pub.linea }}">{{ pub.get_linea_display }}</span>{% endif %}
               <div class="entry__actions">
-                {% if pub.doi_url %}<a class="act" href="{{ pub.doi_url }}" target="_blank" rel="noopener noreferrer">DOI ↗</a>{% endif %}
+                {% if pub.doi_url %}<a class="act act--doi" href="{{ pub.doi_url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir DOI de {{ pub.titulo }}">DOI <span aria-hidden="true">↗</span></a>{% endif %}
                 {% if pub.enlace %}<a class="act" href="{{ pub.enlace }}" target="_blank" rel="noopener noreferrer">Publicación ↗</a>{% endif %}
-                <button type="button" class="act" data-copy-citation data-citation="{{ pub.autores }} ({{ pub.anio }}). {{ pub.titulo }}.{% if pub.fuente %} {{ pub.fuente }}.{% endif %}{% if pub.doi_url %} {{ pub.doi_url }}{% endif %}">Copiar cita</button>
               </div>
             </div>
           </article>

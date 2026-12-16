@@ -1,12 +1,32 @@
 {% extends 'core/base.html' %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'lidera/noticias.css' %}?v=4">{% endblock %}
 {% block main %}
-<section class="page-head page-head--compact on-dark"><div class="container page-head__inner">
-  <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li><a href="{% url 'core:noticias' %}">Noticias</a></li><li aria-current="page">Artículo</li></ol></nav>
-  <h1 class="page-head__title detail-title">{{ noticia.titulo }}</h1><p class="page-head__lead"><time datetime="{{ noticia.fecha|date:'Y-m-d' }}">{{ noticia.fecha|date:'d F Y' }}</time></p>
-</div></section>
-<article class="container article-detail">
-  {% if noticia.imagen %}<figure><img src="{{ noticia.imagen.url }}" alt="Fotografía de la noticia {{ noticia.titulo }}"><figcaption>Registro visual del laboratorio</figcaption></figure>{% endif %}
-  <div class="article-detail__copy prose">{{ noticia.contenido|linebreaks }}</div>
-  <a class="more-link" href="{% url 'core:noticias' %}">← Volver a Noticias</a>
+<section class="page-head page-head--compact on-dark" aria-labelledby="news-detail-title">
+  <div class="container page-head__inner">
+    <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li><a href="{% url 'core:noticias' %}">Noticias</a></li><li aria-current="page">Actividad</li></ol></nav>
+    <p class="stories-detail-kicker">BITÁCORA DEL LABORATORIO</p>
+    <h1 id="news-detail-title" class="page-head__title stories-detail-heading">{{ noticia.titulo }}</h1>
+    <p class="page-head__lead"><time datetime="{{ noticia.fecha|date:'Y-m-d' }}">{{ noticia.fecha|date:'d F Y' }}</time></p>
+  </div>
+</section>
+<article class="container stories-detail">
+  {% if noticia.imagen %}
+  <figure class="stories-detail__photo"><img src="{{ noticia.imagen.url }}" alt="Fotografía relacionada con {{ noticia.titulo }}"><figcaption>Registro fotográfico de la actividad.</figcaption></figure>
+  {% endif %}
+  <div class="stories-detail__layout">
+    <div class="stories-detail__body prose">{{ noticia.contenido|linebreaks }}</div>
+    <aside class="stories-detail__aside"><p class="stories-kicker">ARCHIVO LIDeRA</p><p>Un registro de las actividades y experiencias que comparte nuestro laboratorio.</p><a href="{% url 'core:noticias' %}" class="stories-more">Consultar todas las noticias <span aria-hidden="true">↗</span></a></aside>
+  </div>
 </article>
+{% if relacionadas %}
+<section class="container stories-related" aria-labelledby="stories-related-heading">
+  <h2 id="stories-related-heading">Otras actividades</h2>
+  <div class="stories-related__list">
+    {% for otra in relacionadas %}
+    <article><time datetime="{{ otra.fecha|date:'Y-m-d' }}">{{ otra.fecha|date:'d M Y' }}</time><h3><a href="{% url 'core:noticia' otra.slug %}">{{ otra.titulo }}</a></h3></article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

@@ -1,4 +1,11 @@
+
 {% extends 'core/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'lidera/home.css' %}?v=1">
+{% endblock %}
+
 {% block main %}
 <section class="hero on-dark" aria-labelledby="hero-title">
   <div class="container">
@@ -6,38 +13,73 @@
       <div class="hero__copy">
         <p class="hero__eyebrow">Laboratorio de Investigación de Radiación y Astropartículas</p>
         <h1 class="hero__title" id="hero-title">Exploramos <em>lo invisible.</em></h1>
-        <p class="hero__lead">Un espacio académico para investigar la radiación y las astropartículas, desde la instrumentación hasta las aplicaciones y la simulación.</p>
+        <p class="hero__lead">
+          Un espacio académico para investigar la radiación y las astropartículas,
+          desde la instrumentación hasta las aplicaciones y la simulación.
+        </p>
         <div class="hero__actions">
           <a class="btn btn--primary" href="#lineas">Explorar las líneas ↗</a>
           <a class="btn btn--ghost" href="{% url 'core:publicaciones' %}">Ver publicaciones</a>
         </div>
       </div>
+
       <div class="orbit-wrap" id="lineas" data-orbit>
         <h2 class="sr-only">Líneas de investigación</h2>
         <div class="orbit">
+          <div class="orbit__aurora" aria-hidden="true"></div>
           <div class="orbit__ring orbit__ring--outer" aria-hidden="true"></div>
           <div class="orbit__ring" aria-hidden="true"></div>
-          <div class="orbit__core" aria-hidden="true"><span>LIDeRA</span><span>5 líneas</span></div>
+          <div class="orbit__ring orbit__ring--inner" aria-hidden="true"></div>
+          <div class="orbit__core" aria-hidden="true">
+            <span>LIDeRA</span>
+            <span>5 líneas</span>
+          </div>
+
           <ul class="orbit__nodes" role="tablist" aria-label="Líneas de investigación">
-          {% for a in areas %}
-            <li class="orbit__node" style="--i:{{ forloop.counter0 }}" role="presentation">
-              <button class="node" type="button" id="tab-{{ a.code }}" data-line="{{ a.code }}" aria-controls="reading" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" {% if not forloop.first %}tabindex="-1"{% endif %} role="tab">
-                <span class="node__icon" aria-hidden="true"><span class="node__number">0{{ forloop.counter }}</span></span>
-                <span>{{ a.short }}</span>
+            {% for a in areas %}
+            <li class="orbit__node" style="--i: {{ forloop.counter0 }}" role="presentation">
+              <button
+                class="node"
+                type="button"
+                id="tab-{{ a.code }}"
+                data-line="{{ a.code }}"
+                aria-controls="reading"
+                aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                {% if not forloop.first %}tabindex="-1"{% endif %}
+                role="tab"
+              >
+                <span class="node__icon" aria-hidden="true">
+                  <span class="node__number">0{{ forloop.counter }}</span>
+                </span>
+                <span class="node__name">{{ a.short }}</span>
               </button>
             </li>
-          {% endfor %}
+            {% endfor %}
           </ul>
         </div>
-        <div class="reading" id="reading" role="tabpanel" aria-labelledby="tab-{{ areas.0.code }}" data-line="{{ areas.0.code }}">
-          <div class="reading__meta"><span class="reading__label">LÍNEA DE INVESTIGACIÓN</span></div>
+
+        <div
+          class="reading"
+          id="reading"
+          role="tabpanel"
+          aria-labelledby="tab-{{ areas.0.code }}"
+          data-line="{{ areas.0.code }}"
+        >
+          <div class="reading__meta">
+            <span class="reading__label">LÍNEA DE INVESTIGACIÓN</span>
+          </div>
           <h3 class="reading__title" data-reading-title>{{ areas.0.name }}</h3>
           <p class="reading__text" data-reading-text>{{ areas.0.descripcion }}</p>
-          <a class="reading__link" data-reading-link href="{% url 'core:proyectos' %}?linea={{ areas.0.code }}">Explorar proyectos relacionados ↗</a>
+          <a
+            class="reading__link"
+            data-reading-link
+            href="{% url 'core:proyectos' %}?linea={{ areas.0.code }}"
+          >Explorar proyectos relacionados ↗</a>
         </div>
         {{ areas|json_script:'lidera-lines' }}
       </div>
     </div>
+
     <dl class="stats">
       <div><dt>publicaciones registradas</dt><dd>{{ total_publicaciones }}</dd></div>
       <div><dt>integrantes del laboratorio</dt><dd>{{ total_investigadores }}</dd></div>
@@ -45,33 +87,92 @@
     </dl>
   </div>
 </section>
+
 <section class="section" aria-labelledby="actualidad">
   <div class="container">
-    <div class="section__head"><div><h2 id="actualidad" class="section__title">Lo más reciente del laboratorio</h2><p class="section__intro">Producción académica, actividades y encuentros científicos en un solo lugar.</p></div></div>
+    <div class="section__head">
+      <div>
+        <h2 id="actualidad" class="section__title">Lo más reciente del laboratorio</h2>
+        <p class="section__intro">Producción académica, actividades y encuentros científicos en un solo lugar.</p>
+      </div>
+    </div>
+
     <div class="feed">
       <section class="feed__col feed__col--pubs" aria-labelledby="home-pubs">
-        <div class="feed__head"><h3 class="feed__title" id="home-pubs">Publicaciones recientes</h3><a class="more-link" href="{% url 'core:publicaciones' %}">Ver todas ↗</a></div>
+        <div class="feed__head">
+          <h3 class="feed__title" id="home-pubs">Publicaciones recientes</h3>
+          <a class="more-link" href="{% url 'core:publicaciones' %}">Ver todas ↗</a>
+        </div>
         <ol class="pub-list">
-        {% for p in ultimas_publicaciones %}
-          <li class="pub"><span class="pub__year">{{ p.anio }}</span><div><p class="pub__title">{{ p.titulo }}</p><p class="pub__authors">{{ p.autores }}</p>{% if p.fuente %}<p class="pub__venue">{{ p.fuente }}</p>{% endif %}{% if p.linea %}<div class="pub__foot"><span class="tag" data-line="{{ p.linea }}">{{ p.get_linea_display }}</span></div>{% endif %}</div></li>
-        {% empty %}<li class="empty-inline">Aún no hay publicaciones registradas.</li>{% endfor %}
+          {% for p in ultimas_publicaciones %}
+          <li class="pub">
+            <span class="pub__year">{{ p.anio }}</span>
+            <div>
+              <p class="pub__title">{{ p.titulo }}</p>
+              <p class="pub__authors">{{ p.autores }}</p>
+              {% if p.fuente %}<p class="pub__venue">{{ p.fuente }}</p>{% endif %}
+              <div class="pub__foot">
+                {% if p.linea %}<span class="tag" data-line="{{ p.linea }}">{{ p.get_linea_display }}</span>{% endif %}
+                {% if p.doi_url %}<a class="more-link" href="{{ p.doi_url }}" target="_blank" rel="noopener noreferrer">DOI ↗</a>{% endif %}
+              </div>
+            </div>
+          </li>
+          {% empty %}
+          <li class="empty-inline">Aún no hay publicaciones registradas.</li>
+          {% endfor %}
         </ol>
       </section>
+
       <section class="feed__col" aria-labelledby="home-news">
-        <div class="feed__head"><h3 class="feed__title" id="home-news">Noticias</h3><a class="more-link" href="{% url 'core:noticias' %}">Ver todas ↗</a></div>
+        <div class="feed__head">
+          <h3 class="feed__title" id="home-news">Noticias</h3>
+          <a class="more-link" href="{% url 'core:noticias' %}">Ver todas ↗</a>
+        </div>
         {% for n in ultimas_noticias %}
-        {% if forloop.first %}<a href="{% url 'core:noticia' n.slug %}" class="news-lead">
-          {% if n.imagen %}<img src="{{ n.imagen.url }}" alt="Imagen de la noticia {{ n.titulo }}" loading="lazy">{% else %}<div class="news-lead__placeholder" aria-hidden="true">LIDeRA <span>BITÁCORA</span></div>{% endif %}
-          <time class="news__date" datetime="{{ n.fecha|date:'Y-m-d' }}">{{ n.fecha|date:'d M Y' }}</time><p class="news__title">{{ n.titulo }}</p><p class="news__excerpt">{{ n.contenido|striptags|truncatewords:23 }}</p></a>
-        {% else %}<ul class="news-list"><li><time class="news__date" datetime="{{ n.fecha|date:'Y-m-d' }}">{{ n.fecha|date:'d M Y' }}</time><a href="{% url 'core:noticia' n.slug %}">{{ n.titulo }}</a></li></ul>{% endif %}
-        {% empty %}<p class="empty-inline">Las actividades del laboratorio aparecerán aquí.</p>{% endfor %}
+          {% if forloop.first %}
+          <a href="{% url 'core:noticia' n.slug %}" class="news-lead">
+            {% if n.imagen %}
+            <img src="{{ n.imagen.url }}" alt="Imagen de la noticia {{ n.titulo }}" loading="lazy">
+            {% else %}
+            <div class="news-lead__placeholder" aria-hidden="true">LIDeRA <span>BITÁCORA</span></div>
+            {% endif %}
+            <time class="news__date" datetime="{{ n.fecha|date:'Y-m-d' }}">{{ n.fecha|date:'d M Y' }}</time>
+            <p class="news__title">{{ n.titulo }}</p>
+            <p class="news__excerpt">{{ n.contenido|striptags|truncatewords:23 }}</p>
+          </a>
+          {% else %}
+          <ul class="news-list">
+            <li>
+              <time class="news__date" datetime="{{ n.fecha|date:'Y-m-d' }}">{{ n.fecha|date:'d M Y' }}</time>
+              <a href="{% url 'core:noticia' n.slug %}">{{ n.titulo }}</a>
+            </li>
+          </ul>
+          {% endif %}
+        {% empty %}
+        <p class="empty-inline">Las actividades del laboratorio aparecerán aquí.</p>
+        {% endfor %}
       </section>
+
       <section class="feed__col" aria-labelledby="home-agenda">
-        <div class="feed__head"><h3 class="feed__title" id="home-agenda">Próximos eventos</h3><a class="more-link" href="{% url 'core:agenda' %}">Agenda ↗</a></div>
+        <div class="feed__head">
+          <h3 class="feed__title" id="home-agenda">Próximos eventos</h3>
+          <a class="more-link" href="{% url 'core:agenda' %}">Agenda ↗</a>
+        </div>
         <ul class="event-list">
-        {% for e in proximos_eventos %}
-          <li class="event {% if forloop.first %}event--next{% endif %}"><time class="event__date" datetime="{{ e.fecha_hora|date:'Y-m-d' }}"><span class="event__day">{{ e.fecha_hora|date:'d' }}</span><span class="event__month">{{ e.fecha_hora|date:'M'|upper }}</span></time><div><p class="event__title"><a href="{% url 'core:evento' e.slug %}">{{ e.titulo }}</a></p><p class="event__meta">{{ e.fecha_hora|time:'H:i' }}{% if e.lugar %} · {{ e.lugar }}{% endif %}</p></div></li>
-        {% empty %}<li class="empty-inline">Por ahora no hay eventos próximos.</li>{% endfor %}
+          {% for e in proximos_eventos %}
+          <li class="event {% if forloop.first %}event--next{% endif %}">
+            <time class="event__date" datetime="{{ e.fecha_hora|date:'Y-m-d' }}">
+              <span class="event__day">{{ e.fecha_hora|date:'d' }}</span>
+              <span class="event__month">{{ e.fecha_hora|date:'M'|upper }}</span>
+            </time>
+            <div>
+              <p class="event__title"><a href="{% url 'core:evento' e.slug %}">{{ e.titulo }}</a></p>
+              <p class="event__meta">{{ e.fecha_hora|time:'H:i' }}{% if e.lugar %} · {{ e.lugar }}{% endif %}</p>
+            </div>
+          </li>
+          {% empty %}
+          <li class="empty-inline">Por ahora no hay eventos próximos.</li>
+          {% endfor %}
         </ul>
       </section>
     </div>

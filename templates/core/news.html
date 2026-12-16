@@ -1,19 +1,67 @@
 {% extends 'core/base.html' %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'lidera/noticias.css' %}?v=4">{% endblock %}
+{% load static %}
 {% block main %}
-<section class="page-head page-head--compact on-dark"><div class="container page-head__inner">
-  <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li aria-current="page">Noticias</li></ol></nav>
-  <h1 class="page-head__title">Noticias y actividades</h1><p class="page-head__lead">Una bitácora visual de encuentros, congresos y experiencias de investigación.</p>
-</div></section>
-<div class="container news-page">
+<section class="page-head page-head--compact on-dark" aria-labelledby="news-title">
+  <div class="container page-head__inner">
+    <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li aria-current="page">Noticias</li></ol></nav>
+    <h1 class="page-head__title" id="news-title">Noticias y actividades</h1>
+    <p class="page-head__lead">Imágenes, experiencias y acontecimientos de la vida científica del laboratorio.</p>
+  </div>
+</section>
+
+<div class="container stories-page">
+  <header class="stories-intro">
+    <div>
+      <p class="stories-kicker">BITÁCORA DE INVESTIGACIÓN</p>
+      <h2>La ciencia también <em>se cuenta.</em></h2>
+    </div>
+    <p class="stories-intro__desc">Participaciones en congresos, visitas académicas, encuentros y actividades que forman parte de LIDeRA.</p>
+  </header>
+
   {% if destacada %}
-  <article class="story-feature">
-    <a class="story-feature__image" href="{% url 'core:noticia' destacada.slug %}">{% if destacada.imagen %}<img src="{{ destacada.imagen.url }}" alt="Imagen de {{ destacada.titulo }}">{% else %}<span class="story-placeholder" aria-hidden="true"><span class="story-placeholder__orb"></span>BITÁCORA LIDeRA</span>{% endif %}</a>
-    <div class="story-feature__text"><p class="research-kicker">ÚLTIMA ACTIVIDAD</p><time class="mono" datetime="{{ destacada.fecha|date:'Y-m-d' }}">{{ destacada.fecha|date:'d F Y' }}</time><h2><a href="{% url 'core:noticia' destacada.slug %}">{{ destacada.titulo }}</a></h2><p>{{ destacada.contenido|striptags|truncatewords:42 }}</p><a class="more-link" href="{% url 'core:noticia' destacada.slug %}">Leer noticia completa ↗</a></div>
+  <article class="stories-feature">
+    <a class="stories-feature__media" href="{% url 'core:noticia' destacada.slug %}" aria-label="Leer {{ destacada.titulo }}">
+      {% if destacada.imagen %}
+        <img src="{{ destacada.imagen.url }}" alt="Fotografía relacionada con {{ destacada.titulo }}" fetchpriority="high">
+      {% else %}
+        <span class="stories-photo-fallback" aria-hidden="true"><span class="stories-photo-fallback__ring"></span><span>LIDeRA<br><small>ARCHIVO VISUAL</small></span></span>
+      {% endif %}
+    </a>
+    <div class="stories-feature__text">
+      <p class="stories-kicker"><span class="stories-live" aria-hidden="true"></span> ÚLTIMA ACTIVIDAD</p>
+      <time datetime="{{ destacada.fecha|date:'Y-m-d' }}">{{ destacada.fecha|date:'d F Y' }}</time>
+      <h3><a href="{% url 'core:noticia' destacada.slug %}">{{ destacada.titulo }}</a></h3>
+      <p>{{ destacada.contenido|striptags|truncatewords:52 }}</p>
+      <a class="stories-more" href="{% url 'core:noticia' destacada.slug %}">Conocer esta actividad <span aria-hidden="true">↗</span></a>
+    </div>
   </article>
-  <div class="research-toolbar news-separator"><h2 class="research-title">Más noticias del laboratorio</h2></div>
-  <div class="story-grid">{% for n in noticias %}
-    <article class="story-card"><a class="story-card__image" href="{% url 'core:noticia' n.slug %}">{% if n.imagen %}<img src="{{ n.imagen.url }}" alt="Imagen de {{ n.titulo }}" loading="lazy">{% else %}<span class="story-placeholder" aria-hidden="true"><span class="story-placeholder__orb"></span>LIDeRA</span>{% endif %}</a><div class="story-card__text"><time class="mono" datetime="{{ n.fecha|date:'Y-m-d' }}">{{ n.fecha|date:'d M Y' }}</time><h3><a href="{% url 'core:noticia' n.slug %}">{{ n.titulo }}</a></h3><p>{{ n.contenido|striptags|truncatewords:22 }}</p><a class="more-link" href="{% url 'core:noticia' n.slug %}">Leer noticia ↗</a></div></article>
-  {% empty %}<p class="empty-inline">No hay más noticias por ahora.</p>{% endfor %}</div>
-  {% else %}<div class="empty"><h2 class="empty__title">Aún no hay noticias publicadas</h2><p class="empty__text">Cuando se registren actividades y fotografías desde Django Admin, aparecerán aquí.</p></div>{% endif %}
+
+  <section class="stories-archive" aria-labelledby="news-archive-title">
+    <div class="stories-archive__heading">
+      <div><p class="stories-kicker">REGISTROS DEL LABORATORIO</p><h2 id="news-archive-title">Más historias</h2></div>
+      <span class="stories-count">{{ total }} noticia{{ total|pluralize }}</span>
+    </div>
+    <div class="stories-grid">
+      {% for noticia in noticias %}
+      <article class="stories-card">
+        <a href="{% url 'core:noticia' noticia.slug %}" class="stories-card__media" aria-label="Leer noticia: {{ noticia.titulo }}">
+          {% if noticia.imagen %}<img src="{{ noticia.imagen.url }}" alt="Fotografía relacionada con {{ noticia.titulo }}" loading="lazy">
+          {% else %}<span class="stories-photo-fallback" aria-hidden="true"><span class="stories-photo-fallback__ring"></span><span>LIDeRA<br><small>ARCHIVO VISUAL</small></span></span>{% endif %}
+        </a>
+        <div class="stories-card__text">
+          <time datetime="{{ noticia.fecha|date:'Y-m-d' }}">{{ noticia.fecha|date:'d M Y' }}</time>
+          <h3><a href="{% url 'core:noticia' noticia.slug %}">{{ noticia.titulo }}</a></h3>
+          <p>{{ noticia.contenido|striptags|truncatewords:27 }}</p>
+          <a class="stories-more" href="{% url 'core:noticia' noticia.slug %}">Leer noticia <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      {% empty %}<p class="stories-empty-inline">Esta es la primera noticia del archivo. Próximamente habrá más registros.</p>{% endfor %}
+    </div>
+  </section>
+  {% else %}
+  <div class="stories-empty"><h2>Aún no hay noticias publicadas</h2><p>Las fotografías y actividades que registremos desde Django Admin aparecerán aquí.</p></div>
+  {% endif %}
 </div>
 {% endblock %}

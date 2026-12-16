@@ -1,18 +1,107 @@
 {% extends 'core/base.html' %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'lidera/agenda.css' %}?v=4">{% endblock %}
 {% block main %}
-<section class="page-head page-head--compact on-dark"><div class="container page-head__inner">
-  <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li aria-current="page">Agenda</li></ol></nav>
-  <h1 class="page-head__title">Agenda científica</h1><p class="page-head__lead">Conferencias, congresos, seminarios y encuentros de interés académico.</p>
-</div></section>
-<div class="container calendar-page">
-  <div class="calendar-list"><div class="research-toolbar"><div><p class="research-kicker">CALENDARIO</p><h2 class="research-title">Próximas actividades</h2></div></div>
-  {% regroup proximos by fecha_hora|date:'F Y' as meses %}
-  {% for mes in meses %}
-    <section class="calendar-month"><h3>{{ mes.grouper }}</h3><div class="calendar-month__events">
-    {% for e in mes.list %}<article class="calendar-entry"><time class="calendar-entry__date" datetime="{{ e.fecha_hora|date:'Y-m-d' }}"><strong>{{ e.fecha_hora|date:'d' }}</strong><span>{{ e.fecha_hora|date:'D'|upper }}</span></time><div class="calendar-entry__content"><p class="calendar-entry__time mono">{{ e.fecha_hora|date:'H:i' }} · hora de Colombia</p><h4><a href="{% url 'core:evento' e.slug %}">{{ e.titulo }}</a></h4>{% if e.lugar %}<p class="calendar-entry__place">{{ e.lugar }}</p>{% endif %}{% if e.descripcion %}<p class="calendar-entry__summary">{{ e.descripcion|striptags|truncatewords:23 }}</p>{% endif %}<a class="more-link" href="{% url 'core:evento' e.slug %}">Ver detalles ↗</a></div></article>{% endfor %}
-    </div></section>
-  {% empty %}<div class="empty"><h3 class="empty__title">No hay próximos eventos registrados</h3><p class="empty__text">El calendario se actualizará al registrar conferencias, congresos y seminarios desde Django Admin.</p></div>{% endfor %}
+<section class="page-head page-head--compact on-dark" aria-labelledby="agenda-title">
+  <div class="container page-head__inner">
+    <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li aria-current="page">Agenda</li></ol></nav>
+    <h1 class="page-head__title" id="agenda-title">Agenda científica</h1>
+    <p class="page-head__lead">Congresos, conferencias, escuelas, talleres y actividades de interés para nuestro laboratorio.</p>
   </div>
-  <aside class="calendar-archive"><div class="calendar-archive__box"><p class="research-kicker">HEMEROTECA</p><h2>Eventos anteriores</h2><ul>{% for e in anteriores %}<li><time class="mono" datetime="{{ e.fecha_hora|date:'Y-m-d' }}">{{ e.fecha_hora|date:'d M Y' }}</time><a href="{% url 'core:evento' e.slug %}">{{ e.titulo }}</a></li>{% empty %}<li class="empty-inline">No hay eventos anteriores registrados.</li>{% endfor %}</ul></div></aside>
+</section>
+
+<div class="container schedule-page">
+  <header class="schedule-intro">
+    <div><p class="schedule-kicker">ACTIVIDADES Y ENCUENTROS</p><h2>Ciencia en <em>movimiento.</em></h2></div>
+    <p>Consulta próximos eventos, explora los anteriores y agrégalos a tu calendario.</p>
+  </header>
+
+  <section class="schedule-controls" aria-label="Controles de la agenda">
+    <nav class="schedule-switch" aria-label="Próximos y pasados">
+      <a href="?estado=proximos{% if tipo %}&amp;tipo={{ tipo }}{% endif %}{% if linea %}&amp;linea={{ linea }}{% endif %}" {% if estado == 'proximos' %}aria-current="page"{% endif %}>Próximos <span>{{ total_vigentes }}</span></a>
+      <a href="?estado=pasados{% if tipo %}&amp;tipo={{ tipo }}{% endif %}{% if linea %}&amp;linea={{ linea }}{% endif %}" {% if estado == 'pasados' %}aria-current="page"{% endif %}>Pasados <span>{{ total_pasados }}</span></a>
+    </nav>
+    <form method="get" action="{% url 'core:agenda' %}" class="schedule-filters">
+      <input type="hidden" name="estado" value="{{ estado }}">
+      <label for="event-kind">Tipo de evento <select class="select" id="event-kind" name="tipo" data-auto-submit><option value="">Todos</option>{% for valor, nombre in tipos %}<option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+      <label for="event-line">Línea de investigación <select class="select" id="event-line" name="linea" data-auto-submit><option value="">Todas</option>{% for valor, nombre in lineas %}<option value="{{ valor }}" {% if linea == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></label>
+      <noscript><button class="btn btn--outline" type="submit">Filtrar</button></noscript>
+      {% if tipo or linea %}<a class="schedule-clear" href="{% url 'core:agenda' %}?estado={{ estado }}">Limpiar</a>{% endif %}
+    </form>
+  </section>
+
+  {% if destacado %}
+  <section class="schedule-next" aria-labelledby="schedule-next-title">
+    <div class="schedule-next__info">
+      <p class="schedule-kicker">PRÓXIMO EVENTO / EN CURSO</p>
+      <div class="schedule-next__chips">
+        <span class="schedule-kind">{{ destacado.get_tipo_display }}</span>
+        <span class="schedule-mode">{{ destacado.get_modalidad_display }}</span>
+        {% if destacado.linea %}<span class="tag" data-line="{{ destacado.linea }}">{{ destacado.get_linea_display }}</span>{% endif %}
+      </div>
+      <h3 id="schedule-next-title"><a href="{% url 'core:evento' destacado.slug %}">{{ destacado.titulo }}</a></h3>
+      <p class="schedule-next__date">
+        <time datetime="{{ destacado.fecha_hora|date:'c' }}">{{ destacado.fecha_hora|date:'d M Y' }}</time>
+        {% if destacado.fecha_fin and destacado.fecha_fin|date:'Ymd' != destacado.fecha_hora|date:'Ymd' %}
+          – <time datetime="{{ destacado.fecha_fin|date:'c' }}">{{ destacado.fecha_fin|date:'d M Y' }}</time>
+        {% endif %}
+        <span>· {{ destacado.fecha_hora|time:'H:i' }}</span>
+      </p>
+      {% if destacado.lugar %}<p class="schedule-next__place">{{ destacado.lugar }}</p>{% endif %}
+      {% if destacado.descripcion %}<p class="schedule-next__description">{{ destacado.descripcion|striptags|truncatewords:35 }}</p>{% endif %}
+      <div class="schedule-actions">
+        <a class="schedule-button" href="{% url 'core:evento' destacado.slug %}">Ver evento ↗</a>
+        <a class="schedule-button schedule-button--line" href="{% url 'core:evento_ics' destacado.slug %}">Descargar .ics ↓</a>
+        <a class="schedule-button schedule-button--line" href="{{ destacado.google_calendar_url }}" target="_blank" rel="noopener noreferrer">Google Calendar ↗</a>
+      </div>
+    </div>
+    <aside class="schedule-next__countdown" aria-label="Cuenta regresiva del próximo evento">
+      <p>CUENTA REGRESIVA</p>
+      <strong data-event-countdown data-start="{{ destacado.fecha_hora|date:'c' }}" data-end="{{ destacado.fin_calendario|date:'c' }}">—</strong>
+      <span data-countdown-label>Hasta el comienzo</span>
+      <div class="schedule-next__graphic" aria-hidden="true"><span></span><span></span><span></span></div>
+    </aside>
+  </section>
+  {% endif %}
+
+  <section class="schedule-list" aria-labelledby="schedule-list-heading">
+    <div class="schedule-list__heading">
+      <div><p class="schedule-kicker">{% if estado == 'pasados' %}ARCHIVO{% else %}CALENDARIO{% endif %}</p><h2 id="schedule-list-heading">{% if estado == 'pasados' %}Eventos anteriores{% else %}Más eventos próximos{% endif %}</h2></div>
+      <p>{{ total_filtrados }} evento{{ total_filtrados|pluralize }} en esta selección</p>
+    </div>
+    {% for grupo in grupos %}
+    <div class="schedule-month">
+      <h3>{{ grupo.mes|date:'F Y'|capfirst }}</h3>
+      <div class="schedule-month__events">
+        {% for e in grupo.eventos %}
+        <article class="schedule-event {% if estado == 'pasados' %}schedule-event--past{% endif %}">
+          <div class="schedule-event__date" aria-label="Fecha del evento">
+            <strong>{{ e.fecha_hora|date:'d' }}{% if e.fecha_fin and e.fecha_fin|date:'Ymd' != e.fecha_hora|date:'Ymd' %}<span class="schedule-event__to">–{{ e.fecha_fin|date:'d' }}</span>{% endif %}</strong>
+            <span>{{ e.fecha_hora|date:'M'|upper }}{% if e.fecha_fin and e.fecha_fin|date:'Ym' != e.fecha_hora|date:'Ym' %} / {{ e.fecha_fin|date:'M'|upper }}{% endif %}</span>
+          </div>
+          <div class="schedule-event__main">
+            <div class="schedule-event__tags"><span class="schedule-kind">{{ e.get_tipo_display }}</span><span class="schedule-mode">{{ e.get_modalidad_display }}</span>{% if e.linea %}<span class="tag" data-line="{{ e.linea }}">{{ e.get_linea_display }}</span>{% endif %}</div>
+            <h4><a href="{% url 'core:evento' e.slug %}">{{ e.titulo }}</a></h4>
+            <p class="schedule-event__where">{{ e.fecha_hora|time:'H:i' }}{% if e.lugar %} · {{ e.lugar }}{% endif %}</p>
+            {% if e.descripcion %}<p class="schedule-event__desc">{{ e.descripcion|striptags|truncatewords:35 }}</p>{% endif %}
+            {% with personas=e.participantes.all %}{% if personas %}<p class="schedule-event__people"><span>Participan:</span> {% for persona in personas %}<a href="{% url 'core:perfil' persona.slug %}">{{ persona.nombres }} {{ persona.apellidos }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}{% endwith %}
+          </div>
+          <div class="schedule-event__links">
+            <a href="{% url 'core:evento' e.slug %}">Detalles ↗</a>
+            <a href="{% url 'core:evento_ics' e.slug %}">.ics ↓</a>
+            <a href="{{ e.google_calendar_url }}" target="_blank" rel="noopener noreferrer">Google Calendar ↗</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% empty %}
+      {% if not destacado %}
+      <div class="schedule-empty"><h3>No hay eventos en esta selección</h3><p>Prueba otros filtros o cambia entre próximos y pasados. Los nuevos eventos se administran desde Django Admin.</p></div>
+      {% else %}
+      <p class="schedule-only">Por ahora, el evento destacado es el único evento próximo registrado.</p>
+      {% endif %}
+    {% endfor %}
+  </section>
 </div>
 {% endblock %}

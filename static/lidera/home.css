@@ -1,0 +1,286 @@
+
+/* =============================================================
+   LIDeRA · Portada y órbita
+   Solo se carga en home.html, después del CSS general.
+   Mantiene las clases y el JavaScript actuales.
+   ============================================================= */
+
+/* La presentación comienza más arriba, sin alterar el menú. */
+.hero .hero__grid {
+  align-items: start;
+  grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.07fr);
+  gap: clamp(2rem, 4vw, 4.25rem);
+  padding-block: clamp(2.3rem, 3.7vw, 3.6rem) 2.35rem;
+}
+
+.hero .hero__copy {
+  min-width: 0;
+  max-width: 36rem;
+  padding-top: clamp(1.5rem, 4.6vw, 4rem);
+}
+
+.hero .hero__eyebrow {
+  margin-bottom: 1.5rem;
+}
+
+.hero .hero__title {
+  font-size: clamp(3.4rem, 6.2vw, 5.85rem);
+  line-height: 1.01;
+}
+
+.hero .hero__lead {
+  max-width: 33rem;
+  margin-top: 2rem;
+}
+
+/* La órbita conserva las posiciones trigonométricas existentes. */
+.hero .orbit-wrap {
+  gap: 1.3rem;
+}
+
+.hero .orbit {
+  position: relative;
+  isolation: isolate;
+  --spin: 0deg;
+  aspect-ratio: 7 / 5.1;
+  animation: none;
+}
+
+.hero .orbit__aurora {
+  inset: 10% 10%;
+  background:
+    radial-gradient(ellipse at center, rgba(44, 189, 206, 0.16), transparent 66%),
+    radial-gradient(circle at 35% 63%, rgba(116, 87, 207, 0.1), transparent 39%);
+  filter: blur(20px);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* Órbita doble, nítida y sin el trazo discontinuo anterior. */
+.hero .orbit__ring {
+  inset: 14cqh 9cqw;
+  border: 1.5px solid rgba(55, 203, 206, 0.53);
+  border-radius: 50%;
+  background: none;
+  box-shadow:
+    0 0 22px rgba(45, 191, 190, 0.08),
+    inset 0 0 18px rgba(45, 191, 190, 0.025);
+  pointer-events: none;
+}
+
+.hero .orbit__ring--outer {
+  inset: 4cqh 1cqw;
+  border: 1px solid rgba(120, 175, 210, 0.29);
+  border-style: solid;
+  box-shadow: none;
+}
+
+.hero .orbit__ring--inner {
+  inset: 28cqh 28cqw;
+  border: 1px solid rgba(83, 186, 203, 0.25);
+  box-shadow: none;
+}
+
+/* Centro con doble contorno y brillo discreto. */
+.hero .orbit__core {
+  z-index: 2;
+  width: 10.25rem;
+  min-height: 8rem;
+  padding: 1rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center,
+    rgba(9, 20, 43, 0.96),
+    rgba(11, 26, 53, 0.82) 55%,
+    rgba(11, 26, 53, 0.06) 85%,
+    transparent);
+}
+
+.hero .orbit__core::before {
+  width: 10.75rem;
+  height: 10.75rem;
+  background: none;
+  border: 1px solid rgba(93, 170, 195, 0.16);
+}
+
+.hero .orbit__core span:first-child {
+  color: #f6f7ff;
+  font-size: clamp(1.65rem, 2.4vw, 1.95rem);
+  line-height: 1.05;
+}
+
+.hero .orbit__core span:last-child {
+  color: #becfe0;
+  font-size: 0.78rem;
+}
+
+/* Nodos más visibles, sin desplazarlos ni ponerlos uno encima de otro. */
+.hero .orbit__node {
+  z-index: 4;
+  left: calc(50cqw + cos(var(--a)) * 34cqw);
+  top: calc(50cqh + sin(var(--a)) * 33cqh);
+}
+
+.hero .node {
+  width: 9.25rem;
+  min-height: 6.15rem;
+  padding: 0.25rem;
+  gap: 0.65rem;
+  color: #e8eef7;
+  font-size: 0.88rem;
+  line-height: 1.25;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.hero .node__icon {
+  flex: 0 0 auto;
+  width: 3.65rem;
+  height: 3.65rem;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  background: rgba(10, 24, 48, 0.96);
+  color: var(--c);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.025),
+    0 0 0 4px rgba(8, 19, 40, 0.35),
+    0 0 17px color-mix(in srgb, var(--c) 18%, transparent);
+  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.hero .node__number {
+  font: 600 1.05rem / 1 var(--font-mono);
+  letter-spacing: 0.01em;
+}
+
+.hero .node__name {
+  display: block;
+  max-width: 8.5rem;
+  text-wrap: balance;
+}
+
+.hero .node:hover .node__icon,
+.hero .node:focus-visible .node__icon {
+  transform: scale(1.06);
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--c) 13%, transparent),
+    0 0 21px color-mix(in srgb, var(--c) 36%, transparent);
+}
+
+.hero .node[aria-selected="true"] .node__icon {
+  color: #0d1930;
+  background: var(--c);
+  transform: none;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--c) 16%, transparent),
+    0 0 19px color-mix(in srgb, var(--c) 34%, transparent);
+}
+
+.hero .node:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+
+/* El panel sigue siendo actualizado por script.js. */
+.hero .reading {
+  min-height: 9.5rem;
+  border-color: rgba(119, 168, 196, 0.27);
+  border-left: 3px solid var(--c);
+  background: rgba(12, 27, 53, 0.91);
+  padding: 1.4rem 1.65rem;
+  box-shadow: 0 10px 32px rgba(3, 11, 27, 0.15);
+}
+
+.hero .reading__title {
+  font-size: clamp(1.5rem, 2.5vw, 1.85rem);
+}
+
+/* Tablet: la órbita se convierte en la fila horizontal existente. */
+@media (max-width: 1100px) {
+  .hero .hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding-block: 3.1rem 2rem;
+  }
+
+  .hero .hero__copy {
+    max-width: 42rem;
+    padding-top: 0;
+  }
+
+  .hero .orbit {
+    aspect-ratio: auto;
+    container-type: normal;
+  }
+
+  .hero .orbit__aurora,
+  .hero .orbit__ring,
+  .hero .orbit__core {
+    display: none;
+  }
+
+  .hero .orbit__node {
+    position: static;
+    transform: none;
+    flex: 0 0 auto;
+  }
+
+  .hero .node {
+    flex-direction: row;
+    width: auto;
+    min-height: 3.8rem;
+    max-width: 19rem;
+    padding: 0.45rem 0.8rem;
+    gap: 0.7rem;
+    text-align: left;
+    border: 1px solid rgba(157, 187, 208, 0.24);
+    white-space: normal;
+  }
+
+  .hero .node__icon {
+    width: 2.8rem;
+    height: 2.8rem;
+  }
+
+  .hero .node__number {
+    font-size: 0.86rem;
+  }
+
+  .hero .node__name {
+    max-width: 12rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero .hero__grid {
+    padding-block: 2.4rem 1.7rem;
+    gap: 1.65rem;
+  }
+
+  .hero .hero__title {
+    font-size: clamp(2.8rem, 12.5vw, 3.9rem);
+  }
+
+  .hero .hero__lead {
+    margin-top: 1.4rem;
+  }
+
+  .hero .node {
+    min-height: 3.35rem;
+    padding: 0.38rem 0.65rem;
+  }
+
+  .hero .node__icon {
+    width: 2.45rem;
+    height: 2.45rem;
+  }
+
+  .hero .reading {
+    padding: 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .node__icon {
+    transition: none;
+  }
+}

@@ -1,15 +1,44 @@
 {% extends 'core/base.html' %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'lidera/agenda.css' %}?v=4">{% endblock %}
 {% block main %}
-<section class="page-head page-head--compact on-dark"><div class="container page-head__inner">
-  <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li><a href="{% url 'core:agenda' %}">Agenda</a></li><li aria-current="page">Evento</li></ol></nav>
-  <h1 class="page-head__title detail-title">{{ evento.titulo }}</h1><p class="page-head__lead">Actividad científica</p>
-</div></section>
-<div class="container detail-grid">
-  <article class="detail-main"><h2>Descripción del evento</h2><div class="prose">{{ evento.descripcion|default:'Información del evento por confirmar.'|linebreaks }}</div></article>
-  <aside class="detail-aside"><h3>Información práctica</h3>
-    <dl class="event-info"><dt>Fecha</dt><dd>{{ evento.fecha_hora|date:'d F Y' }}</dd><dt>Hora</dt><dd>{{ evento.fecha_hora|time:'H:i' }} (Colombia)</dd>{% if evento.lugar %}<dt>Lugar</dt><dd>{{ evento.lugar }}</dd>{% endif %}</dl>
-    {% if evento.enlace %}<p><a class="btn btn--outline btn--sm" href="{{ evento.enlace }}" target="_blank" rel="noopener noreferrer">Información / Inscripción ↗</a></p>{% endif %}
-    <p><a href="{% url 'core:agenda' %}">← Ver agenda completa</a></p>
+<section class="page-head page-head--compact on-dark" aria-labelledby="agenda-detail-title">
+  <div class="container page-head__inner">
+    <nav aria-label="Ruta de navegación"><ol class="crumbs"><li><a href="{% url 'core:home' %}">LIDeRA</a></li><li><a href="{% url 'core:agenda' %}">Agenda</a></li><li aria-current="page">Evento</li></ol></nav>
+    <p class="schedule-detail-eyebrow">{{ evento.get_tipo_display }} · {{ evento.get_modalidad_display }}</p>
+    <h1 id="agenda-detail-title" class="page-head__title schedule-detail-heading">{{ evento.titulo }}</h1>
+    {% if evento.linea %}<div class="schedule-detail-line"><span class="tag" data-line="{{ evento.linea }}">{{ evento.get_linea_display }}</span></div>{% endif %}
+  </div>
+</section>
+<div class="container schedule-detail">
+  <article class="schedule-detail__article">
+    <p class="schedule-kicker">ACTIVIDAD CIENTÍFICA</p>
+    <h2>Acerca del evento</h2>
+    <div class="schedule-detail__prose prose">{{ evento.descripcion|default:'La descripción de este evento está pendiente de actualización.'|linebreaks }}</div>
+    {% with personas=evento.participantes.all %}
+    {% if personas %}
+    <section class="schedule-detail__people" aria-labelledby="schedule-people-title">
+      <h3 id="schedule-people-title">Participantes del laboratorio</h3>
+      <ul>{% for persona in personas %}<li><a href="{% url 'core:perfil' persona.slug %}">{{ persona.nombres }} {{ persona.apellidos }}</a></li>{% endfor %}</ul>
+    </section>
+    {% endif %}{% endwith %}
+    <p class="schedule-detail__back"><a href="{% url 'core:agenda' %}">← Volver a la agenda</a></p>
+  </article>
+  <aside class="schedule-detail__aside" aria-label="Datos y enlaces del evento">
+    <p class="schedule-kicker">INFORMACIÓN PRÁCTICA</p>
+    <dl>
+      <dt>Fecha</dt><dd>{{ evento.fecha_hora|date:'d F Y' }}{% if evento.fecha_fin and evento.fecha_fin|date:'Ymd' != evento.fecha_hora|date:'Ymd' %} – {{ evento.fecha_fin|date:'d F Y' }}{% endif %}</dd>
+      <dt>Hora de inicio</dt><dd>{{ evento.fecha_hora|time:'H:i' }} (hora de Colombia)</dd>
+      {% if evento.fecha_fin %}<dt>Finaliza</dt><dd>{{ evento.fecha_fin|date:'d M Y' }} · {{ evento.fecha_fin|time:'H:i' }}</dd>{% endif %}
+      <dt>Tipo</dt><dd>{{ evento.get_tipo_display }}</dd>
+      <dt>Modalidad</dt><dd>{{ evento.get_modalidad_display }}</dd>
+      {% if evento.lugar %}<dt>Lugar o plataforma</dt><dd>{{ evento.lugar }}</dd>{% endif %}
+    </dl>
+    <div class="schedule-detail__actions">
+      <a href="{% url 'core:evento_ics' evento.slug %}" class="schedule-button">Descargar evento .ics ↓</a>
+      <a href="{{ evento.google_calendar_url }}" class="schedule-button schedule-button--line" target="_blank" rel="noopener noreferrer">Añadir a Google Calendar ↗</a>
+      {% if evento.enlace %}<a href="{{ evento.enlace }}" class="schedule-button schedule-button--line" target="_blank" rel="noopener noreferrer">Sitio o inscripción ↗</a>{% endif %}
+    </div>
   </aside>
 </div>
 {% endblock %}
